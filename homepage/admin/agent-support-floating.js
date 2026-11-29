@@ -172,7 +172,7 @@ async function unlockAgentSupportAudio(event) {
       stopAgentSupportLoopSound();
     }
 
-    console.info("[Agent Support Audio] Unlocked");
+    console.info("Unlocked");
 
   } catch (error) {
     console.warn(
