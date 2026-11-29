@@ -6084,15 +6084,14 @@ async function loadSites() {
     }
 
     console.log(
-      "[Select Site] Sync successful:",
-      availableSites.length,
-      "sites"
+      "Sync successful:",
+      availableSites.length
     );
 
   } catch (error) {
 
     console.warn(
-      "[Select Site] Sync failed:",
+      "Sync failed:",
       error.message
     );
 
