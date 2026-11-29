@@ -3336,6 +3336,90 @@ input::placeholder{
 .shared-date-range-panel{position:absolute;top:calc(100% + 5px);left:0;z-index:21400;display:none;width:max-content;max-width:min(740px,calc(100vw - 24px));border-radius:8px;background:var(--dropdown-bg,#1f1f1f);color:var(--text,#ddd);box-shadow:0 9px 28px rgba(0,0,0,.35);overflow:hidden;border:0;}
 .shared-date-range.is-open .shared-date-range-panel{display:flex}
 .shared-date-range-panel.open-up{top:auto;bottom:calc(100% + 5px)}
+/* =========================================================
+   DATE RANGE - ACTIVE INPUT INDICATOR
+========================================================= */
+
+.shared-date-range-trigger {
+  position: relative;
+}
+
+/* Blue active bottom line */
+
+.shared-date-range-trigger::after {
+  content: "";
+  position: absolute;
+
+  left: var(--date-active-left, 0px);
+  width: var(--date-active-width, 0px);
+
+  bottom: -1px;
+  height: 2px;
+
+  background: var(--tx-primary-color, #1677ff);
+  border-radius: 2px;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition:
+    left .22s ease,
+    width .22s ease,
+    opacity .15s ease;
+}
+
+.shared-date-range.is-open
+.shared-date-range-trigger::after {
+  opacity: 1;
+}
+
+/* Calendar floating arrow */
+
+.shared-date-range-pointer {
+  position: absolute;
+
+  left: var(--date-pointer-left, 25px);
+  top: var(--date-pointer-top, 32px);
+
+  width: 14px;
+  height: 8px;
+
+  background: var(--dropdown-bg, #1f1f1f);
+
+  clip-path: polygon(
+    50% 0,
+    100% 100%,
+    0 100%
+  );
+
+  transform: translateX(-50%);
+
+  z-index: 21401;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    left .22s ease,
+    opacity .15s ease;
+}
+
+.shared-date-range.is-open
+.shared-date-range-pointer {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Arrow when calendar opens upward */
+
+.shared-date-range-pointer.open-up {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    50% 100%
+  );
+}
 .shared-date-range-presets{width:125px;max-height:285px;flex:none;overflow-y:auto;padding:7px 5px;border-right:1px solid var(--input-line,#383838);scrollbar-width:thin}
 .shared-date-range-presets button{display:block;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:8px 10px;border-radius:4px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .shared-date-range-presets button:hover{background:var(--dropdown-bg-hover,#162b44);color:var(--dropdown-color-hover,#91caff)}
