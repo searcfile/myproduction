@@ -5699,18 +5699,19 @@ function typed() {
     start = s <= e ? s : e;
     end = s <= e ? e : s;
 
-    selectingEnd = false;
+selectingEnd = activeDateInput === b;
 
-    view = new Date(
-      start.getFullYear(),
-      start.getMonth(),
-      1
-    );
+view = new Date(
+  start.getFullYear(),
+  start.getMonth(),
+  1
+);
 
-    emit();
-    render();
+emit();
+render();
+position();
 
-    return true;
+return true;
   }
 
   // Keep incomplete edits as drafts.
