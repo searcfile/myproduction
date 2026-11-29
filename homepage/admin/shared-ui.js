@@ -5340,7 +5340,15 @@ function setupHeaderSearch() {
   let selectedIds = [];
   let loading = false;
   let ready = false;
+/* ==========================================
+   HEADER SITE - AUTO SYNC
+   ========================================== */
 
+const SITE_AUTO_SYNC_INTERVAL = 10 * 1000;
+
+let siteAutoSyncTimer = null;
+let lastSiteSyncAt = 0;
+let siteRequestController = null;
 window.addEventListener("message", event => {
   if (event.origin !== location.origin) return;
   if (event.data?.type !== "5G88_STICKY_REQUEST_SITES") {
@@ -5895,98 +5903,362 @@ renderOptions("");
 
 
 async function loadSites() {
+
   if (loading) return;
+
   loading = true;
 
   setSiteSyncLoading(true);
 
+  const controller = new AbortController();
+
+  siteRequestController = controller;
+
+  let timeout = null;
+
   try {
 
+    if (typeof auth === "undefined") {
+      throw Error("Firebase Auth is not ready.");
+    }
 
-      if (typeof auth === "undefined") {
-        throw Error("Firebase Auth is not ready.");
-      }
+    const user = await new Promise(resolve => {
 
-      const user = await new Promise(resolve => {
-        const unsubscribe = auth.onAuthStateChanged(u => {
-          unsubscribe();
-          resolve(u);
-        });
+      const unsubscribe = auth.onAuthStateChanged(u => {
+
+        unsubscribe();
+
+        resolve(u);
+
       });
 
-      if (!user) {
-        throw Error("Please login again.");
-      }
+    });
 
-      const token = await user.getIdToken();
+    if (
+      !user ||
+      user.isAnonymous ||
+      sessionStorage.getItem("5g88.adminSession") !== user.uid
+    ) {
+      throw Error("Please login again.");
+    }
 
-      // Endpoint ini mesti mengembalikan hanya site
-      // yang dibenarkan untuk akaun semasa.
-      const response = await fetch(BACKEND + "/api/sites", {
+    const token = await user.getIdToken();
+
+    // Timeout 90 saat untuk Render Free cold start.
+    timeout = setTimeout(() => {
+      controller.abort();
+    }, 90000);
+
+    const response = await fetch(
+      BACKEND + "/api/sites",
+      {
         headers: {
           Authorization: "Bearer " + token
-        }
-      });
+        },
 
-      const data = await response.json();
+        cache: "no-store",
 
-      if (!response.ok || data.ok === false) {
-        throw Error(data.message || data.error || "Cannot load sites.");
+        signal: controller.signal
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.ok === false) {
+
+      if (
+        response.status === 401 ||
+        response.status === 403
+      ) {
+
+        availableSites = [];
+        selectedIds = [];
+        ready = false;
+
+        customSiteDropdown?.setOptions([]);
+
+        saveSelection();
+        updateInput();
+
       }
 
-     
-const loadedSites = normalizeSites(data);
+      throw Error(
+        data.message ||
+        data.error ||
+        "Cannot load sites."
+      );
 
-availableSites = currentAdminProfile?.role === "siteadmin"
-  ? loadedSites.filter(site =>
-      currentAdminProfile.siteIds.includes(site.id)
-    )
-  : loadedSites;
+    }
 
-       
-customSiteDropdown?.setOptions(
-  availableSites.map(site => ({
-    value: site.id,
-    label: site.name
-  }))
-);
+    // Pastikan akaun masih sama selepas request.
+    if (
+      controller.signal.aborted ||
+      auth.currentUser?.uid !== user.uid ||
+      sessionStorage.getItem("5g88.adminSession") !== user.uid
+    ) return;
 
+    const loadedSites = normalizeSites(data);
 
-      let stored = [];
+    const nextSites =
+      currentAdminProfile?.role === "siteadmin"
+
+        ? loadedSites.filter(site =>
+            currentAdminProfile.siteIds.includes(site.id)
+          )
+
+        : loadedSites;
+
+    const sitesChanged =
+      JSON.stringify(availableSites) !==
+      JSON.stringify(nextSites);
+
+    const firstLoad = !ready;
+
+    availableSites = nextSites;
+
+    let stored = [...selectedIds];
+
+    // Baca pilihan tersimpan hanya pada initial load.
+    if (firstLoad) {
+
       try {
+
         stored = JSON.parse(
           sessionStorage.getItem(STORAGE_KEY) || "[]"
         );
-      } catch (_) {}
 
+      } catch (_) {
 
+        stored = [];
 
-const validStored = Array.isArray(stored)
-  ? stored.map(String).filter(id =>
-      availableSites.some(site => site.id === id)
-    )
-  : [];
+      }
 
-selectedIds = validStored;
+    }
 
-      ready = true;
+    const validStored = Array.isArray(stored)
+
+      ? stored.map(String).filter(id =>
+          availableSites.some(site => site.id === id)
+        )
+
+      : [];
+
+    const selectionChanged =
+      JSON.stringify(selectedIds) !==
+      JSON.stringify(validStored);
+
+    selectedIds = validStored;
+
+    ready = true;
+
+    lastSiteSyncAt = Date.now();
+
+    // Update UI hanya apabila data berubah.
+    if (
+      firstLoad ||
+      sitesChanged ||
+      selectionChanged
+    ) {
+
+      customSiteDropdown?.setOptions(
+        availableSites.map(site => ({
+          value: site.id,
+          label: site.name
+        }))
+      );
+
       saveSelection();
+
       updateInput();
-    } catch (error) {
-      console.error("[Select Site]", error);
+
+      if (
+        isMobile() &&
+        !panel.hidden &&
+        list.style.display === "block"
+      ) {
+
+        renderOptions(mobileInput.value);
+
+      }
+
+    }
+
+    console.log(
+      "[Select Site] Sync successful:",
+      availableSites.length,
+      "sites"
+    );
+
+  } catch (error) {
+
+    console.warn(
+      "[Select Site] Sync failed:",
+      error.message
+    );
+
+    // Kekalkan data sebelumnya jika network gagal.
+    if (!ready) {
+
       availableSites = [];
       selectedIds = [];
-      ready = false;
+
+      customSiteDropdown?.setOptions([]);
+
       updateInput();
 
+    }
 
-} finally {
-  loading = false;
-  setSiteSyncLoading(false);
-}
+  } finally {
+
+    clearTimeout(timeout);
+
+    siteRequestController = null;
+
+    loading = false;
+
+    setSiteSyncLoading(false);
 
   }
 
+}
+/* ==========================================
+   HEADER SITE - BACKGROUND AUTO SYNC
+   ========================================== */
+
+function canAutoSyncSites() {
+
+  if (window.self !== window.top) return false;
+
+  if (normalizePageFile(location.pathname) === "login.html") {
+    return false;
+  }
+
+  if (typeof auth === "undefined") return false;
+
+  const user = auth.currentUser;
+
+  if (!user || user.isAnonymous) return false;
+
+  if (
+    sessionStorage.getItem("5g88.adminSession") !== user.uid
+  ) return false;
+
+  const expireAt = Number(
+    sessionStorage.getItem("autoLogout.expireAt")
+  );
+
+  if (
+    !Number.isFinite(expireAt) ||
+    expireAt <= Date.now()
+  ) return false;
+
+  return true;
+
+}
+
+function stopSiteAutoSync() {
+
+  if (siteAutoSyncTimer !== null) {
+
+    clearInterval(siteAutoSyncTimer);
+
+    siteAutoSyncTimer = null;
+
+  }
+
+  siteRequestController?.abort();
+
+}
+
+function startSiteAutoSync() {
+
+  if (window.self !== window.top) return;
+
+  if (siteAutoSyncTimer !== null) return;
+
+  siteAutoSyncTimer = setInterval(() => {
+
+    if (!canAutoSyncSites()) return;
+
+    if (loading) return;
+
+    if (
+      Date.now() - lastSiteSyncAt <
+      SITE_AUTO_SYNC_INTERVAL
+    ) return;
+
+    loadSites();
+
+  }, SITE_AUTO_SYNC_INTERVAL);
+
+}
+
+// Sync apabila kembali ke halaman selepas lama ditinggalkan.
+document.addEventListener("visibilitychange", () => {
+
+  if (document.hidden) return;
+
+  if (!canAutoSyncSites()) return;
+
+  if (loading) return;
+
+  if (
+    Date.now() - lastSiteSyncAt >=
+    SITE_AUTO_SYNC_INTERVAL
+  ) {
+
+    loadSites();
+
+  }
+
+});
+
+// Sync apabila internet kembali online.
+window.addEventListener("online", () => {
+
+  if (!canAutoSyncSites()) return;
+
+  if (!loading) {
+
+    loadSites();
+
+  }
+
+});
+
+// Hentikan Auto Sync apabila keluar halaman.
+window.addEventListener(
+  "pagehide",
+  stopSiteAutoSync
+);
+
+// Sambung semula jika halaman dipulihkan browser.
+window.addEventListener("pageshow", event => {
+
+  if (!event.persisted) return;
+
+  if (!canAutoSyncSites()) return;
+
+  startSiteAutoSync();
+
+  if (!loading) loadSites();
+
+});
+
+// Hentikan Auto Sync apabila logout.
+if (typeof auth !== "undefined") {
+
+  auth.onAuthStateChanged(user => {
+
+    if (!user) {
+
+      stopSiteAutoSync();
+
+    }
+
+  });
+
+}
   // Desktop: klik input asal untuk buka dropdown.
 
 input.addEventListener("focus", () => {
@@ -6160,18 +6432,17 @@ mobileInput.addEventListener("blur", () => {
     closePanel();
   });
 
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closePanel();
-  });
+document.addEventListener("keydown", e => {
 
-  loadSites();
+  if (e.key === "Escape") closePanel();
+
+});
+
+loadSites();
+
+startSiteAutoSync();
+
 }
-
-
-/* ==========================================================
-   5G88 HEADER BACKGROUND COLOR
-   ========================================================== */
-
 
 /* ==========================================================
    5G88 CUSTOM HEADER COLOR PICKER
