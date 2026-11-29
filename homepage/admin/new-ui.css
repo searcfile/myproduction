@@ -3606,10 +3606,16 @@ input::placeholder{
    DATE RANGE - SMART RESPONSIVE
 ========================================================= */
 
+/* DESKTOP - ORIGINAL SIZE */
+
 .shared-date-range-panel {
   box-sizing: border-box;
+
+  width: 614px;
   min-width: 0;
   max-width: calc(100vw - 24px);
+
+  flex-direction: row;
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -3618,17 +3624,38 @@ input::placeholder{
   scrollbar-width: thin;
 }
 
+.shared-date-range-presets {
+  box-sizing: border-box;
+  width: 136px;
+  flex: 0 0 136px;
+}
+
 .shared-date-range-calendars {
-  flex: 1 1 auto;
+  box-sizing: border-box;
+
+  flex: 1 1 0;
   min-width: 0;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+  padding: 10px;
 }
 
 .shared-date-range-month {
   width: 100%;
   min-width: 0;
+  max-width: none;
 }
 
-/* TABLET / SMALL DESKTOP */
+.shared-date-range-day {
+  height: 29px;
+}
+
+
+/* =========================================================
+   TABLET - COMPACT CALENDAR
+========================================================= */
 
 @media (max-width: 900px) {
 
@@ -3638,6 +3665,7 @@ input::placeholder{
 
   .shared-date-range-presets {
     width: 110px;
+    flex: 0 0 110px;
   }
 
   .shared-date-range-calendars {
@@ -3651,7 +3679,10 @@ input::placeholder{
 
 }
 
-/* MOBILE / NARROW SCREEN */
+
+/* =========================================================
+   MOBILE - VERTICAL CALENDAR
+========================================================= */
 
 @media (max-width: 650px) {
 
@@ -3666,10 +3697,12 @@ input::placeholder{
     overflow-y: auto;
   }
 
-  /* Horizontal preset menu */
+  /* HORIZONTAL PRESET MENU */
 
   .shared-date-range-presets {
     display: flex;
+
+    box-sizing: border-box;
 
     width: 100%;
     max-height: none;
@@ -3697,13 +3730,14 @@ input::placeholder{
     flex: 0 0 auto;
 
     padding: 8px 10px;
-
     white-space: nowrap;
   }
 
-  /* Stack calendar months vertically */
+  /* VERTICAL MONTH GRID */
 
   .shared-date-range-calendars {
+    box-sizing: border-box;
+
     width: 100%;
     flex: 0 0 auto;
 
