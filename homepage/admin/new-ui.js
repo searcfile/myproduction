@@ -5195,6 +5195,9 @@ let committedEnd = end;
  const trigger=document.createElement('div');trigger.className='shared-date-range-trigger';
  const a=document.createElement('input'),b=document.createElement('input');
  let activeDateInput = a;
+   /* DATE RANGE - SELECTION COUNTER */
+
+let datePickCount = 0;
  [a,b].forEach((x,i)=>{x.type='text';x.placeholder=i?'To Date':'From Date';x.autocomplete='off';x.inputMode='numeric';x.setAttribute('aria-label',i?'End date':'Start date');x.className='shared-date-range-input';});
  const arrow=document.createElement('span');arrow.className='shared-date-range-arrow';arrow.textContent='→';
  const ico=document.createElement('button');ico.type='button';ico.className='shared-date-range-icon';ico.setAttribute('aria-label','Open calendar');ico.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>';
@@ -5387,7 +5390,7 @@ function preset(name) {
   start = range.start;
   end = range.end;
 
-  // Reset selection to Start Date.
+  datePickCount = 0;
   selectingEnd = false;
   activeDateInput = a;
 
@@ -5399,44 +5402,22 @@ function preset(name) {
     1
   );
 
-  // Simpan tarikh dan kemas kini filter.
+  // Apply selected preset.
   emit();
 
-  // Refresh calendar dan active preset.
-  render();
-
-  // Keep calendar open and update indicator.
-  position();
+  // Close calendar immediately.
+  close();
 
 }
 
 function choose(d) {
 
-  /* SELECT START DATE */
+  if (!open) return;
 
-  if (!selectingEnd || !start) {
+  /* APPLY DATE TO ACTIVE INPUT */
 
-    start = d;
-    end = null;
+  if (activeDateInput === a) {
 
-    selectingEnd = true;
-    activeDateInput = b;
-
-    a.value = fmt(start);
-    b.value = fmt(end);
-
-    render();
-    position();
-
-    return;
-
-  }
-
-  /* SELECT END DATE */
-
-  if (d < start) {
-
-    end = start;
     start = d;
 
   } else {
@@ -5445,14 +5426,46 @@ function choose(d) {
 
   }
 
-  /* RESET NEXT SELECTION */
+  datePickCount++;
 
+  a.value = fmt(start);
+  b.value = fmt(end);
+
+  /* FIRST DATE SELECTION */
+
+  if (datePickCount === 1) {
+
+    // Switch to opposite input.
+    activeDateInput =
+      activeDateInput === a ? b : a;
+
+    selectingEnd = activeDateInput === b;
+
+    render();
+
+    position();
+
+    // Keep calendar open.
+    return;
+
+  }
+
+  /* SECOND DATE SELECTION */
+
+  if (start && end && start > end) {
+
+    [start, end] = [end, start];
+
+  }
+
+  datePickCount = 0;
   selectingEnd = false;
   activeDateInput = a;
 
   a.value = fmt(start);
   b.value = fmt(end);
 
+  // Commit completed date range.
   emit();
 
   close();
@@ -5679,7 +5692,7 @@ function syncDateActiveIndicator() {
   );
 
 }
-function openPanel() {
+function openPanel(input = a) {
 
   if (open) return;
 
@@ -5693,10 +5706,15 @@ function openPanel() {
 
   });
 
-  /* ALWAYS START A NEW DATE RANGE */
+  /* RESET SELECTION COUNTER */
 
-  selectingEnd = false;
-  activeDateInput = a;
+  datePickCount = 0;
+
+  /* FOLLOW CLICKED INPUT */
+
+  activeDateInput = input === b ? b : a;
+
+  selectingEnd = activeDateInput === b;
 
   open = true;
 
@@ -5714,6 +5732,7 @@ function close() {
   if (!open) return;
 
   open = false;
+  datePickCount = 0;
   wrap.classList.remove('is-open');
    activeDateInput = a;
 
@@ -5762,10 +5781,22 @@ function position() {
 /* DATE RANGE - HANDLE MANUAL TYPING */
 
 function typed() {
+
   if (!open) return false;
+
+  // Do not interrupt calendar date selection.
+  if (datePickCount > 0) return false;
 
   const s = parse(a.value);
   const e = parse(b.value);
+
+  // Ignore unchanged input values.
+  if (
+    a.value === fmt(start) &&
+    b.value === fmt(end)
+  ) {
+    return true;
+  }
 
   // Commit only when both dates are valid.
   if (s && e) {
@@ -5822,19 +5853,17 @@ return true;
 
 function activateDateInput() {
 
-  // New calendar session.
   if (!open) {
 
-    openPanel();
+    openPanel(input);
 
     return;
 
   }
 
-  // Switch active input while calendar is open.
   activeDateInput = input;
 
-  selectingEnd = input === b && !!start;
+  selectingEnd = input === b;
 
   position();
 
@@ -5855,7 +5884,7 @@ input.addEventListener('focus', () => {
 
   if (input.matches(':focus-visible')) {
 
-    openPanel();
+    openPanel(input);
 
   }
 
@@ -5886,7 +5915,8 @@ const api = {
     committedStart = start;
     committedEnd = end;
     selectingEnd = false;
-
+    datePickCount = 0;
+     
     a.value = fmt(start);
     b.value = fmt(end);
 
