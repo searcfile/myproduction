@@ -5194,6 +5194,7 @@ let committedEnd = end;
  const wrap=document.createElement('div');wrap.className='shared-date-range';
  const trigger=document.createElement('div');trigger.className='shared-date-range-trigger';
  const a=document.createElement('input'),b=document.createElement('input');
+ let activeDateInput = a;
  [a,b].forEach((x,i)=>{x.type='text';x.placeholder=i?'To Date':'From Date';x.autocomplete='off';x.inputMode='numeric';x.setAttribute('aria-label',i?'End date':'Start date');x.className='shared-date-range-input';});
  const arrow=document.createElement('span');arrow.className='shared-date-range-arrow';arrow.textContent='→';
  const ico=document.createElement('button');ico.type='button';ico.className='shared-date-range-icon';ico.setAttribute('aria-label','Open calendar');ico.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>';
@@ -5201,6 +5202,15 @@ let committedEnd = end;
  const panel=document.createElement('div');panel.className='shared-date-range-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Select date range');
  const presets=document.createElement('div');presets.className='shared-date-range-presets';
  const cal=document.createElement('div');cal.className='shared-date-range-calendars';panel.append(presets,cal);wrap.append(trigger,panel);el.append(wrap);
+   /* DATE RANGE - FLOATING POINTER */
+
+const datePointer = document.createElement('span');
+
+datePointer.className = 'shared-date-range-pointer';
+
+datePointer.setAttribute('aria-hidden', 'true');
+
+wrap.append(datePointer);
 const presetNames = [
   'Show All',
   'Today',
@@ -5366,7 +5376,51 @@ default: {
   close();
 }
 
- function choose(d){if(!start||!selectingEnd){start=d;end=null;selectingEnd=true;}else{if(d<start){end=start;start=d;}else end=d;selectingEnd=false;emit();close();}a.value=fmt(start);b.value=fmt(end);render();}
+function choose(d) {
+
+  if (!start || !selectingEnd) {
+
+    start = d;
+    end = null;
+
+    selectingEnd = true;
+
+    // Move active indicator to End Date.
+    activeDateInput = b;
+
+  } else {
+
+    if (d < start) {
+
+      end = start;
+      start = d;
+
+    } else {
+
+      end = d;
+
+    }
+
+    selectingEnd = false;
+
+    emit();
+
+    close();
+
+  }
+
+  a.value = fmt(start);
+  b.value = fmt(end);
+
+  render();
+
+  if (open) {
+
+    position();
+
+  }
+
+}
  function month(offset){const m=new Date(view.getFullYear(),view.getMonth()+offset,1),last=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
  const box=document.createElement('div');box.className='shared-date-range-month';
  const head=document.createElement('div');head.className='shared-date-range-month-head';
@@ -5501,6 +5555,84 @@ for (let i = 0; i < total; i++) {
  box.append(grid);return box;}
  function move(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);render();}
  function render(){cal.replaceChildren(month(0),month(1));}
+   /* =========================================================
+   DATE RANGE - SYNC ACTIVE INPUT POSITION
+========================================================= */
+
+function syncDateActiveIndicator() {
+
+  if (!open || !activeDateInput) return;
+
+  const inputRect =
+    activeDateInput.getBoundingClientRect();
+
+  const triggerRect =
+    trigger.getBoundingClientRect();
+
+  const wrapRect =
+    wrap.getBoundingClientRect();
+
+  const panelRect =
+    panel.getBoundingClientRect();
+
+  /* Active bottom line */
+
+  trigger.style.setProperty(
+    '--date-active-left',
+    `${inputRect.left - triggerRect.left - trigger.clientLeft}px`
+  );
+
+  trigger.style.setProperty(
+    '--date-active-width',
+    `${inputRect.width}px`
+  );
+
+  /* Calendar arrow position */
+
+  const targetX =
+    inputRect.left - wrapRect.left + 24;
+
+  const panelLeft =
+    panelRect.left - wrapRect.left;
+
+  const panelRight =
+    panelRect.right - wrapRect.left;
+
+  const pointerX = Math.max(
+    panelLeft + 12,
+    Math.min(
+      targetX,
+      panelRight - 12
+    )
+  );
+
+  wrap.style.setProperty(
+    '--date-pointer-left',
+    `${pointerX}px`
+  );
+
+  /* Support calendar opening upward */
+
+  const openUp =
+    panel.classList.contains('open-up');
+
+  datePointer.classList.toggle(
+    'open-up',
+    openUp
+  );
+
+  const pointerTop = openUp
+
+    ? panelRect.bottom - wrapRect.top - 1
+
+    : panelRect.top - wrapRect.top - 7;
+
+  wrap.style.setProperty(
+    '--date-pointer-top',
+    `${pointerTop}px`
+  );
+
+}
  function openPanel(){document.querySelectorAll('.shared-date-range.is-open').forEach(x=>{if(x!==wrap)x._close?.();});open=true;wrap.classList.add('is-open');render();position();}
 
 /* DATE RANGE - CANCEL UNFINISHED EDIT */
@@ -5510,6 +5642,7 @@ function close() {
 
   open = false;
   wrap.classList.remove('is-open');
+   activeDateInput = a;
 
   start = committedStart;
   end = committedEnd;
@@ -5530,7 +5663,27 @@ function close() {
 }
 
  wrap._close=close;
- function position(){if(!open)return;panel.classList.remove('open-up');const r=trigger.getBoundingClientRect();if(window.innerHeight-r.bottom<Math.min(390,panel.offsetHeight+12)&&r.top>panel.offsetHeight+12)panel.classList.add('open-up');}
+function position() {
+
+  if (!open) return;
+
+  panel.classList.remove('open-up');
+
+  const r = trigger.getBoundingClientRect();
+
+  if (
+    window.innerHeight - r.bottom <
+    Math.min(390, panel.offsetHeight + 12) &&
+    r.top > panel.offsetHeight + 12
+  ) {
+
+    panel.classList.add('open-up');
+
+  }
+
+  syncDateActiveIndicator();
+
+}
  presetNames.forEach(name=>{const btn=document.createElement('button');btn.type='button';btn.textContent=name;btn.onclick=()=>preset(name);presets.append(btn);});
 
 /* DATE RANGE - HANDLE MANUAL TYPING */
@@ -5591,7 +5744,33 @@ function typed() {
 
   });
 
-  input.addEventListener('focus', openPanel);
+function activateDateInput() {
+
+  activeDateInput = input;
+
+  selectingEnd = input === b && !!start;
+
+  if (!open) {
+
+    openPanel();
+
+  } else {
+
+    position();
+
+  }
+
+}
+
+input.addEventListener(
+  'focus',
+  activateDateInput
+);
+
+input.addEventListener(
+  'click',
+  activateDateInput
+);
 
 });
  ico.onclick=()=>open?close():openPanel();trigger.addEventListener('click',ev=>{if(ev.target===trigger||ev.target===arrow)openPanel();});
