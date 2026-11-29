@@ -3451,8 +3451,7 @@ input::placeholder{
 .shared-date-range-day.in-range{background:rgba(22,119,255,.12);border-radius:0}
 .shared-date-range-day.selected{background:#1677ff!important;color:#fff!important;font-weight:650;opacity:1}
 .shared-date-range-day:hover:not(.selected){background:var(--dropdown-bg-hover,#162b44)}
-@media(max-width:720px){.shared-date-range-panel{max-width:calc(100vw - 20px)}.shared-date-range-presets{width:105px}.shared-date-range-calendars{gap:5px;padding:8px}.shared-date-range-month{width:185px}.shared-date-range-day{height:26px}}
-@media(max-width:540px){.shared-date-range-panel{width:min(100%,350px);max-width:calc(100vw - 20px);max-height:min(75vh,530px);overflow-y:auto;flex-direction:column}.shared-date-range-presets{width:100%;max-height:none;display:flex;overflow-x:auto;overflow-y:hidden;gap:4px;border-right:0;border-bottom:1px solid var(--input-line,#383838)}.shared-date-range-presets button{width:auto;flex:none;padding:7px 9px}.shared-date-range-calendars{grid-template-columns:1fr;justify-items:center;gap:12px}.shared-date-range-month{width:min(100%,280px)}.shared-date-range-day{height:31px}}
+
 
 
 /* ==========================================
@@ -3603,13 +3602,129 @@ input::placeholder{
   font-weight: 400 !important;
   opacity: .26 !important;
 }
+/* =========================================================
+   DATE RANGE - SMART RESPONSIVE
+========================================================= */
 
-@media (max-width: 540px) {
-  .shared-date-range-day {
-    height: 31px;
-  }
+.shared-date-range-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
+.shared-date-range-calendars {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.shared-date-range-month {
+  width: 100%;
+  min-width: 0;
+}
+
+/* TABLET / SMALL DESKTOP */
+
+@media (max-width: 900px) {
+
+  .shared-date-range-panel {
+    width: 550px;
+  }
+
+  .shared-date-range-presets {
+    width: 110px;
+  }
+
+  .shared-date-range-calendars {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .shared-date-range-day {
+    height: 28px;
+  }
+
+}
+
+/* MOBILE / NARROW SCREEN */
+
+@media (max-width: 650px) {
+
+  .shared-date-range-panel {
+    width: 350px;
+    max-width: calc(100vw - 24px);
+    max-height: min(75vh, 560px);
+
+    flex-direction: column;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* Horizontal preset menu */
+
+  .shared-date-range-presets {
+    display: flex;
+
+    width: 100%;
+    max-height: none;
+
+    flex: 0 0 auto;
+    gap: 4px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding: 7px 5px;
+
+    border-right: 0;
+    border-bottom: 1px solid var(--input-line);
+
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    background: var(--dropdown-bg);
+  }
+
+  .shared-date-range-presets button {
+    width: auto;
+    flex: 0 0 auto;
+
+    padding: 8px 10px;
+
+    white-space: nowrap;
+  }
+
+  /* Stack calendar months vertically */
+
+  .shared-date-range-calendars {
+    width: 100%;
+    flex: 0 0 auto;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    justify-items: center;
+
+    gap: 16px;
+    padding: 12px;
+  }
+
+  .shared-date-range-month {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .shared-date-range-day {
+    height: 32px;
+  }
+
+}
 /* =========================================================
    SHARED CHIP DROPDOWN - SEARCHABLE INPUT
 ========================================================= */
