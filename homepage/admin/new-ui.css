@@ -3657,27 +3657,6 @@ input::placeholder{
    TABLET - COMPACT CALENDAR
 ========================================================= */
 
-@media (max-width: 900px) {
-
-  .shared-date-range-panel {
-    width: 550px;
-  }
-
-  .shared-date-range-presets {
-    width: 110px;
-    flex: 0 0 110px;
-  }
-
-  .shared-date-range-calendars {
-    gap: 8px;
-    padding: 8px;
-  }
-
-  .shared-date-range-day {
-    height: 28px;
-  }
-
-}
 
 
 /* =========================================================
