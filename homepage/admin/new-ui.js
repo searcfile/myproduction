@@ -5755,23 +5755,95 @@ function close() {
 }
 
  wrap._close=close;
+/* =========================================================
+   DATE RANGE - SMART RESPONSIVE POSITION
+========================================================= */
+
 function position() {
 
   if (!open) return;
 
-  panel.classList.remove('open-up');
+  const gap = 12;
+
+  const viewportWidth =
+    document.documentElement.clientWidth;
+
+  const viewportHeight =
+    document.documentElement.clientHeight;
 
   const r = trigger.getBoundingClientRect();
 
-  if (
-    window.innerHeight - r.bottom <
-    Math.min(390, panel.offsetHeight + 12) &&
-    r.top > panel.offsetHeight + 12
-  ) {
+  /* RESET PREVIOUS POSITION */
 
-    panel.classList.add('open-up');
+  panel.classList.remove('open-up');
 
-  }
+  panel.style.left = '0px';
+  panel.style.right = 'auto';
+  panel.style.maxHeight = '';
+
+  panel.style.maxWidth =
+    `${Math.max(0, viewportWidth - gap * 2)}px`;
+
+  /* HORIZONTAL POSITION */
+
+  const panelRect =
+    panel.getBoundingClientRect();
+
+  const panelWidth = panelRect.width;
+
+  const targetLeft = Math.max(
+    gap,
+    Math.min(
+      panelRect.left,
+      viewportWidth - panelWidth - gap
+    )
+  );
+
+  panel.style.left =
+    `${targetLeft - panelRect.left}px`;
+
+  /* VERTICAL AVAILABLE SPACE */
+
+  const spaceBelow = Math.max(
+    0,
+    viewportHeight - r.bottom - gap * 2
+  );
+
+  const spaceAbove = Math.max(
+    0,
+    r.top - gap * 2
+  );
+
+  const naturalHeight = panel.offsetHeight;
+
+  /* AUTOMATIC OPEN UP / DOWN */
+
+  const shouldOpenUp =
+    naturalHeight > spaceBelow &&
+    spaceAbove > spaceBelow;
+
+  panel.classList.toggle(
+    'open-up',
+    shouldOpenUp
+  );
+
+  const availableHeight = shouldOpenUp
+    ? spaceAbove
+    : spaceBelow;
+
+  /* RESPONSIVE HEIGHT */
+
+  const heightLimit = viewportWidth <= 650
+    ? Math.min(viewportHeight * 0.75, 560)
+    : viewportHeight - gap * 2;
+
+  panel.style.maxHeight =
+    `${Math.max(
+      0,
+      Math.min(heightLimit, availableHeight)
+    )}px`;
+
+  /* UPDATE ACTIVE LINE AND POINTER */
 
   syncDateActiveIndicator();
 
@@ -5893,7 +5965,28 @@ input.addEventListener('focus', () => {
 });
  ico.onclick=()=>open?close():openPanel();trigger.addEventListener('click',ev=>{if(ev.target===trigger||ev.target===arrow)openPanel();});
  const outside=ev=>{if(!wrap.contains(ev.target))close();};const esc=ev=>{if(ev.key==='Escape')close();};const resize=()=>position();
- document.addEventListener('pointerdown',outside);document.addEventListener('keydown',esc);window.addEventListener('resize',resize);
+document.addEventListener(
+  'pointerdown',
+  outside
+);
+
+document.addEventListener(
+  'keydown',
+  esc
+);
+
+window.addEventListener(
+  'resize',
+  resize
+);
+
+/* AUTO REPOSITION ON SCROLL */
+
+window.addEventListener(
+  'scroll',
+  resize,
+  true
+);
  a.value=fmt(start);b.value=fmt(end);
 
 /* DATE RANGE - PUBLIC API */
@@ -5936,14 +6029,34 @@ const api = {
   open: openPanel,
   close,
 
-  destroy() {
-    document.removeEventListener('pointerdown', outside);
-    document.removeEventListener('keydown', esc);
-    window.removeEventListener('resize', resize);
+destroy() {
 
-    wrap.remove();
-    delete el._newUIDateRange;
-  }
+  document.removeEventListener(
+    'pointerdown',
+    outside
+  );
+
+  document.removeEventListener(
+    'keydown',
+    esc
+  );
+
+  window.removeEventListener(
+    'resize',
+    resize
+  );
+
+  window.removeEventListener(
+    'scroll',
+    resize,
+    true
+  );
+
+  wrap.remove();
+
+  delete el._newUIDateRange;
+
+}
 };
  el._newUIDateRange=api;return api;
 }
