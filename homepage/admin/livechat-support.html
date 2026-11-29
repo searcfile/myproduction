@@ -2532,7 +2532,35 @@ html.asf-embed-mode .user-list-panel {
   border-bottom: 0 !important;
   box-shadow: none !important;
 }
+/* ==========================================
+   AGENT SUPPORT - UNREAD TEXT HIGHLIGHT
+   ========================================== */
 
+.user-item .label-text,
+.user-item .last-message-preview,
+.user-item .datetime-list,
+.user-item .user-top-date,
+.user-item .user-top-clock,
+.user-item .admin-activity-text {
+  transition: color .2s ease, opacity .2s ease;
+}
+
+/* Unread message */
+.user-item.is-unread .label-text,
+.user-item.is-unread .last-message-preview,
+.user-item.is-unread .datetime-list,
+.user-item.is-unread .user-top-date,
+.user-item.is-unread .user-top-clock,
+.user-item.is-unread .admin-activity-text {
+  color: var(--lc-ink) !important;
+  opacity: 1 !important;
+}
+
+/* Highlight username dan last message */
+.user-item.is-unread .label-text,
+.user-item.is-unread .last-message-preview {
+  font-weight: 600 !important;
+}
 </style>
 </head>
 <body>
@@ -4484,6 +4512,7 @@ const browserText =
 const deviceIdText = userData?.deviceId || "-";
     const userDiv = document.createElement("div");
     userDiv.className = "user-item";
+      userDiv.classList.toggle("is-unread", hasUnread);
     if (isSelectedMember(sanitized)) {
   userDiv.classList.add("active");
 }
