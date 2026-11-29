@@ -5256,23 +5256,13 @@ const emit = () => {
    SHARED DATE RANGE - FULL PRESET PERIOD
    ========================================== */
 
-function preset(name) {
-   
+function getPresetRange(name) {
+
   if (name === 'Show All') {
-    start = null;
-    end = null;
-    selectingEnd = false;
-
-    view = new Date(
-      new Date().getFullYear(),
-      new Date().getMonth(),
-      1
-    );
-
-    emit();
-    render();
-    close();
-    return;
+    return {
+      start: null,
+      end: null
+    };
   }
 
   // Ambil tarikh semasa setiap kali preset ditekan.
@@ -5354,17 +5344,60 @@ default: {
 
   }
 
-  // Apply tarikh pilihan.
-  start = s;
-  end = e;
+  return {
+    start: s,
+    end: e
+  };
+}
 
-  selectingEnd = false;
+/* DATE RANGE - SYNC ACTIVE PRESET */
 
-  view = new Date(
-    s.getFullYear(),
-    s.getMonth(),
-    1
-  );
+function syncActivePreset() {
+
+  let matched = false;
+
+  presets.querySelectorAll('button').forEach(btn => {
+
+    const range = getPresetRange(btn.textContent);
+
+    const active =
+      !matched &&
+      fmt(start) === fmt(range.start) &&
+      fmt(end) === fmt(range.end);
+
+    btn.classList.toggle('active', active);
+
+    btn.setAttribute(
+      'aria-pressed',
+      String(active)
+    );
+
+    if (active) {
+      matched = true;
+    }
+
+  });
+
+}
+
+/* DATE RANGE - APPLY PRESET */
+
+function preset(name) {
+
+  const range = getPresetRange(name);
+
+  start = range.start;
+  end = range.end;
+
+selectingEnd = false;
+
+const baseDate = start || day(new Date());
+
+view = new Date(
+  baseDate.getFullYear(),
+  baseDate.getMonth(),
+  1
+);
 
   // Simpan tarikh dan kemas kini filter.
   emit();
@@ -5554,7 +5587,16 @@ for (let i = 0; i < total; i++) {
 
  box.append(grid);return box;}
  function move(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);render();}
- function render(){cal.replaceChildren(month(0),month(1));}
+function render() {
+
+  cal.replaceChildren(
+    month(0),
+    month(1)
+  );
+
+  syncActivePreset();
+
+}
    /* =========================================================
    DATE RANGE - SYNC ACTIVE INPUT POSITION
 ========================================================= */
