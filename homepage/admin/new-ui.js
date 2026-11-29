@@ -5412,47 +5412,50 @@ function preset(name) {
 
 function choose(d) {
 
-  if (!start || !selectingEnd) {
+  /* SELECT START DATE */
+
+  if (!selectingEnd || !start) {
 
     start = d;
     end = null;
 
     selectingEnd = true;
-
-    // Move active indicator to End Date.
     activeDateInput = b;
+
+    a.value = fmt(start);
+    b.value = fmt(end);
+
+    render();
+    position();
+
+    return;
+
+  }
+
+  /* SELECT END DATE */
+
+  if (d < start) {
+
+    end = start;
+    start = d;
 
   } else {
 
-    if (d < start) {
-
-      end = start;
-      start = d;
-
-    } else {
-
-      end = d;
-
-    }
-
-    selectingEnd = false;
-
-    emit();
-
-    close();
+    end = d;
 
   }
+
+  /* RESET NEXT SELECTION */
+
+  selectingEnd = false;
+  activeDateInput = a;
 
   a.value = fmt(start);
   b.value = fmt(end);
 
-  render();
+  emit();
 
-  if (open) {
-
-    position();
-
-  }
+  close();
 
 }
  function month(offset){const m=new Date(view.getFullYear(),view.getMonth()+offset,1),last=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
@@ -5678,6 +5681,8 @@ function syncDateActiveIndicator() {
 }
 function openPanel() {
 
+  if (open) return;
+
   document.querySelectorAll(
     '.shared-date-range.is-open'
   ).forEach(x => {
@@ -5688,8 +5693,10 @@ function openPanel() {
 
   });
 
-  // Follow the currently active date input.
-  selectingEnd = activeDateInput === b && !!start;
+  /* ALWAYS START A NEW DATE RANGE */
+
+  selectingEnd = false;
+  activeDateInput = a;
 
   open = true;
 
@@ -5811,33 +5818,48 @@ return true;
 
   });
 
+/* DATE RANGE - ACTIVATE INPUT */
+
 function activateDateInput() {
 
-  activeDateInput = input;
-
-  selectingEnd = input === b && !!start;
-
+  // New calendar session.
   if (!open) {
 
     openPanel();
 
-  } else {
-
-    position();
+    return;
 
   }
 
+  // Switch active input while calendar is open.
+  activeDateInput = input;
+
+  selectingEnd = input === b && !!start;
+
+  position();
+
 }
 
-input.addEventListener(
-  'focus',
-  activateDateInput
-);
+/* OPEN BY CLICK */
 
 input.addEventListener(
   'click',
   activateDateInput
 );
+
+/* SUPPORT KEYBOARD FOCUS */
+
+input.addEventListener('focus', () => {
+
+  if (open) return;
+
+  if (input.matches(':focus-visible')) {
+
+    openPanel();
+
+  }
+
+});
 
 });
  ico.onclick=()=>open?close():openPanel();trigger.addEventListener('click',ev=>{if(ev.target===trigger||ev.target===arrow)openPanel();});
