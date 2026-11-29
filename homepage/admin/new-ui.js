@@ -5380,8 +5380,6 @@ function syncActivePreset() {
 
 }
 
-/* DATE RANGE - APPLY PRESET */
-
 function preset(name) {
 
   const range = getPresetRange(name);
@@ -5389,24 +5387,27 @@ function preset(name) {
   start = range.start;
   end = range.end;
 
-selectingEnd = false;
+  // Reset selection to Start Date.
+  selectingEnd = false;
+  activeDateInput = a;
 
-const baseDate = start || day(new Date());
+  const baseDate = start || day(new Date());
 
-view = new Date(
-  baseDate.getFullYear(),
-  baseDate.getMonth(),
-  1
-);
+  view = new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth(),
+    1
+  );
 
   // Simpan tarikh dan kemas kini filter.
   emit();
 
-  // Refresh calendar.
+  // Refresh calendar dan active preset.
   render();
 
-  // Tutup calendar.
-  close();
+  // Keep calendar open and update indicator.
+  position();
+
 }
 
 function choose(d) {
@@ -5675,7 +5676,30 @@ function syncDateActiveIndicator() {
   );
 
 }
- function openPanel(){document.querySelectorAll('.shared-date-range.is-open').forEach(x=>{if(x!==wrap)x._close?.();});open=true;wrap.classList.add('is-open');render();position();}
+function openPanel() {
+
+  document.querySelectorAll(
+    '.shared-date-range.is-open'
+  ).forEach(x => {
+
+    if (x !== wrap) {
+      x._close?.();
+    }
+
+  });
+
+  // Follow the currently active date input.
+  selectingEnd = activeDateInput === b && !!start;
+
+  open = true;
+
+  wrap.classList.add('is-open');
+
+  render();
+
+  position();
+
+}
 
 /* DATE RANGE - CANCEL UNFINISHED EDIT */
 
