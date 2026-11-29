@@ -752,7 +752,7 @@ function restorePlaybackPosition(
   };
 
   console.log(
-    '[Christmas Player] Restoring playback',
+    '[audio Player] Restoring playback',
     {
       trackId: currentTrackId,
       time: pendingSeek.time,
@@ -786,7 +786,7 @@ function applyPendingSeek() {
     pendingSeek = null;
 
     console.log(
-      '[Christmas Player] Playback restored',
+      '[audio Player] Playback restored',
       {
         time: target,
         paused: manualPaused
@@ -796,7 +796,7 @@ function applyPendingSeek() {
   } catch (error) {
 
     console.warn(
-      '[Christmas Player] Restore seek failed',
+      '[audio Player] Restore seek failed',
       error.message
     );
 
