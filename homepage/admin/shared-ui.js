@@ -5344,7 +5344,7 @@ function setupHeaderSearch() {
    HEADER SITE - AUTO SYNC
    ========================================== */
 
-const SITE_AUTO_SYNC_INTERVAL = 10 * 1000;
+const SITE_AUTO_SYNC_INTERVAL = 5 * 60 * 1000;
 
 let siteAutoSyncTimer = null;
 let lastSiteSyncAt = 0;
