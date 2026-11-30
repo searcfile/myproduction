@@ -1868,98 +1868,321 @@ body.tab-dragging-active *{
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
-/* =========================
-   APP UPDATE MODAL
-========================= */
-.app-update-modal{
+/* =========================================================
+   APP UPDATE MODAL - MODERN BLUE DESIGN
+========================================================= */
+
+.app-update-modal {
   position: fixed;
   inset: 0;
+
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(0,0,0,0.72);
-  backdrop-filter: blur(1px);
-  z-index: 10080;
+
+  padding: 16px;
+
+  background: rgba(0, 0, 0, .65);
+  backdrop-filter: blur(2px);
+
+  z-index: 1000000;
 }
 
-.app-update-dialog{
-  width: min(500px, 92vw);
-  background: #050505;
+/* MAIN DIALOG */
+
+.app-update-dialog {
+  --update-bg: #051522;
+  --update-text: #ffffff;
+  --update-soft: rgba(255, 255, 255, .85);
+  --update-border: #293c4b;
+
+  position: relative;
+
+  width: 390px;
+  max-width: 100%;
+
+  background: var(--update-bg);
+  color: var(--update-text);
+
+  border: 2px solid #1668dc;
   border-radius: 18px;
-  padding: 34px 36px 30px;
-  text-align: center;
-  box-shadow: 0 24px 70px rgba(0,0,0,0.55);
-  border: 1px solid var(--border2);
+
+  padding: 26px 24px 24px;
+
+  text-align: left;
+
+  box-shadow:
+    0 0 20px rgba(22, 104, 220, .12),
+    0 20px 60px rgba(0, 0, 0, .45);
+
   animation: appUpdateZoom .22s ease;
 }
 
-.app-update-title{
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #1668dc;
+/* DOUBLE BLUE BORDER */
+
+.app-update-dialog::before {
+  content: "";
+
+  position: absolute;
+  inset: 3px;
+
+  border: 1px solid #3c89e8;
+  border-radius: 13px;
+
+  pointer-events: none;
+}
+
+/* HEADER */
+
+.app-update-header {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
   margin-bottom: 18px;
 }
 
-.app-update-line{
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #3c89e8, transparent);
-  margin: 0 auto 22px;
-  opacity: .95;
-}
+/* HEADER REFRESH ICON */
 
-.app-update-message{
-  color: rgba(255,255,255,0.92);
-  font-size: 18px;
-  line-height: 1.6;
-  margin: 0 auto 28px;
-  max-width: 360px;
-}
+.app-update-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-.app-update-btn{
-  min-width: 165px;
+  width: 42px;
   height: 42px;
-  padding: 0 24px;
-  border: none;
-  border-radius: 6px;
-  background:#1668dc;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 24px #1668dc00;
+
+  flex-shrink: 0;
+
+  border-radius: 12px;
+
+  background: rgba(22, 104, 220, .18);
+  color: #69b1ff;
 }
 
-.app-update-btn:hover{
+.app-update-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* TITLE */
+
+.app-update-title {
+  margin: 0;
+
+  color: var(--update-text);
+
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  text-align: left;
+}
+
+/* DESCRIPTION */
+
+.app-update-message {
+  margin: 0;
+
+  max-width: none;
+
+  color: var(--update-soft);
+
+  font-size: 14px;
+  line-height: 1.7;
+
+  text-align: left;
+}
+
+/* DIVIDER */
+
+.app-update-line {
+  width: 100%;
+  height: 1px;
+
+  background: var(--update-border);
+
+  margin: 22px 0 16px;
+}
+
+/* FOOTER */
+
+.app-update-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+}
+
+/* VERSION NUMBER */
+
+.app-update-version {
+  color: var(--update-soft);
+
+  font-size: 12px;
+  font-weight: 400;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+/* REFRESH BUTTON */
+
+.app-update-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-width: 116px;
+  min-height: 44px;
+
+  padding: 7px 16px 7px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: #1668dc;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color .2s ease,
+    box-shadow .2s ease;
+}
+
+.app-update-btn:hover {
   background: #3c89e8;
 }
 
-.app-update-btn:active{
- background: #1554ad;
+.app-update-btn:active {
+  background: #1554ad;
 }
 
-body.light-theme .app-update-dialog{
-  background: #ffffff;
-  border: 1px solid rgba(212, 169, 48, 0.24);
-  box-shadow: 0 24px 70px rgba(0,0,0,0.18);
+/* BUTTON ICON */
+
+.app-update-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
 }
 
-body.light-theme .app-update-message{
-  color: rgba(17,24,39,0.92);
+.app-update-btn-icon svg {
+  display: block;
+
+  width: 16px;
+  height: 16px;
 }
 
-@keyframes appUpdateZoom{
-  from{
+/* LOADING STATE */
+
+.app-update-btn.is-loading {
+  cursor: wait;
+  opacity: .85;
+}
+
+.app-update-btn.is-loading
+.app-update-btn-icon svg {
+  animation: appUpdateSpin .8s linear infinite;
+}
+
+.app-update-btn:disabled {
+  pointer-events: none;
+}
+
+@keyframes appUpdateSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* OPEN ANIMATION */
+
+@keyframes appUpdateZoom {
+  from {
     opacity: 0;
-    transform: scale(.96);
+    transform: translateY(8px) scale(.96);
   }
-  to{
+
+  to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
+}
+
+/* LIGHT THEME */
+
+body.light-theme .app-update-dialog {
+  --update-bg: #ffffff;
+  --update-text: #172b45;
+  --update-soft: #52647a;
+  --update-border: #dbe5f0;
+
+  box-shadow:
+    0 0 20px rgba(22, 104, 220, .10),
+    0 20px 60px rgba(0, 0, 0, .18);
+}
+
+body.light-theme .app-update-icon {
+  background: #e6f4ff;
+  color: #1668dc;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 480px) {
+
+  .app-update-dialog {
+    width: 100%;
+    max-width: 390px;
+
+    padding: 22px 18px 20px;
+  }
+
+  .app-update-title {
+    font-size: 18px;
+  }
+
+  .app-update-message {
+    font-size: 13px;
+  }
+
+  .app-update-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .app-update-btn {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .app-update-version {
+    font-size: 11px;
+  }
+
 }
 #cp2Modal{
   display:none;
