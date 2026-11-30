@@ -5725,7 +5725,43 @@ function openPanel(input = a) {
   position();
 
 }
+/* =========================================================
+   DATE RANGE - COMMIT CURRENT EDIT
+========================================================= */
 
+function commitCurrentEdit() {
+
+  if (!open) return false;
+
+  const s = parse(a.value);
+  const e = parse(b.value);
+
+  // Both dates must be valid.
+  if (!s || !e) return false;
+
+  // Automatically normalize date order.
+  start = s <= e ? s : e;
+  end = s <= e ? e : s;
+
+  // Check whether dates have changed.
+  const changed =
+    fmt(start) !== fmt(committedStart) ||
+    fmt(end) !== fmt(committedEnd);
+
+  datePickCount = 0;
+  selectingEnd = false;
+
+  a.value = fmt(start);
+  b.value = fmt(end);
+
+  // Notify table only when dates changed.
+  if (changed) {
+    emit();
+  }
+
+  return true;
+
+}
 /* DATE RANGE - CANCEL UNFINISHED EDIT */
 
 function close() {
@@ -5903,14 +5939,17 @@ return true;
 
   input.addEventListener('keydown', event => {
 
-    if (event.key === 'Enter') {
-      event.preventDefault();
+if (event.key === 'Enter') {
 
-      typed();
-      close();
+  event.preventDefault();
 
-      input.blur();
-    }
+  commitCurrentEdit();
+
+  close();
+
+  input.blur();
+
+}
 
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -5963,8 +6002,74 @@ input.addEventListener('focus', () => {
 });
 
 });
- ico.onclick=()=>open?close():openPanel();trigger.addEventListener('click',ev=>{if(ev.target===trigger||ev.target===arrow)openPanel();});
- const outside=ev=>{if(!wrap.contains(ev.target))close();};const esc=ev=>{if(ev.key==='Escape')close();};const resize=()=>position();
+/* DATE RANGE - CALENDAR ICON */
+
+ico.onclick = () => {
+
+  if (open) {
+
+    commitCurrentEdit();
+
+    close();
+
+  } else {
+
+    openPanel();
+
+  }
+
+};
+
+
+/* OPEN CALENDAR FROM TRIGGER */
+
+trigger.addEventListener('click', ev => {
+
+  if (
+    ev.target === trigger ||
+    ev.target === arrow
+  ) {
+
+    openPanel();
+
+  }
+
+});
+/* =========================================================
+   DATE RANGE - SAVE ON OUTSIDE CLICK
+========================================================= */
+
+const outside = ev => {
+
+  if (!open) return;
+
+  if (!wrap.contains(ev.target)) {
+
+    // Save valid manual or calendar selection.
+    commitCurrentEdit();
+
+    // Close calendar after saving.
+    close();
+
+  }
+
+};
+
+
+/* ESCAPE - CANCEL UNFINISHED EDIT */
+
+const esc = ev => {
+
+  if (ev.key === 'Escape') {
+    close();
+  }
+
+};
+
+
+/* RESPONSIVE POSITION */
+
+const resize = () => position();
 document.addEventListener(
   'pointerdown',
   outside
