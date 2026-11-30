@@ -807,50 +807,236 @@ function renderSidebarVersion(versionText) {
 function refreshSidebarVersionFromStorage() {
   renderSidebarVersion(getAcceptedAppVersion());
 }
-async function initAppUpdatePopup() {
-  const modal = document.getElementById("appUpdateModal");
-  const titleEl = document.getElementById("appUpdateTitle");
-  const msgEl = document.getElementById("appUpdateMessage");
-  const btnEl = document.getElementById("appUpdateBtn");
+/* =========================================================
+   APP UPDATE POPUP - MODERN BLUE DESIGN
+========================================================= */
 
-  if (!modal || !titleEl || !msgEl || !btnEl) return;
+async function initAppUpdatePopup(force = false) {
 
-  const STORAGE_KEY = "5g88_seen_app_version";
+  const modal =
+    document.getElementById("appUpdateModal");
+
+  if (!modal) return;
+
+  const dialog =
+    modal.querySelector(".app-update-dialog");
+
+  if (!dialog) return;
+
+  const STORAGE_KEY = APP_VERSION_STORAGE_KEY;
+
+  /* REFRESH SVG ICON */
+
+  const refreshIcon = `
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 11a8 8 0 1 0-2.3 5.7"/>
+      <path d="M20 4v7h-7"/>
+    </svg>
+  `;
 
   try {
-const res = await fetch(`./version.json?t=${Date.now()}`, {
-  cache: "no-store"
-});
+
+    /* GET LATEST VERSION */
+
+    const res = await fetch(
+      `./version.json?t=${Date.now()}`,
+      {
+        cache: "no-store"
+      }
+    );
 
     if (!res.ok) return;
 
     const data = await res.json();
-    const latestVersion = String(data.version || "").trim();
-    const latestTitle = String(data.title || "Update Available").trim();
-    const latestMessage = String(
-      data.message || `A new version ${latestVersion} is available. Would you like to update?`
-    ).trim();
+
+    const latestVersion =
+      String(data.version || "").trim();
+
+    const latestTitle =
+      String(
+        data.title || "Update Available"
+      ).trim();
 
     if (!latestVersion) return;
 
-    const seenVersion = localStorage.getItem(STORAGE_KEY) || "";
+    const seenVersion =
+      localStorage.getItem(STORAGE_KEY) || "";
 
-    if (seenVersion !== latestVersion) {
-      titleEl.textContent = latestTitle;
-      msgEl.textContent = latestMessage;
-      modal.style.display = "flex";
-      modal.setAttribute("aria-hidden", "false");
+    /* CHECK VERSION */
 
-btnEl.onclick = function () {
-  localStorage.setItem(STORAGE_KEY, latestVersion);
-  renderSidebarVersion(latestVersion);
-  window.location.reload();
-};
+    if (!force && seenVersion === latestVersion) {
+      return;
     }
+
+    /* PREVENT DUPLICATE POPUP */
+
+    if (modal.getAttribute("aria-hidden") === "false") {
+      return;
+    }
+
+    /* BUILD NEW POPUP DESIGN */
+
+    dialog.innerHTML = `
+
+      <div class="app-update-header">
+
+        <span class="app-update-icon">
+          ${refreshIcon}
+        </span>
+
+        <div
+          class="app-update-title"
+          id="appUpdateTitle"
+        ></div>
+
+      </div>
+
+      <div
+        class="app-update-message"
+        id="appUpdateMessage"
+      ></div>
+
+      <div class="app-update-line"></div>
+
+      <div class="app-update-footer">
+
+        <span
+          class="app-update-version"
+          id="appUpdateVersion"
+        ></span>
+
+        <button
+          type="button"
+          class="app-update-btn"
+          id="appUpdateBtn"
+        >
+
+          <span class="app-update-btn-icon">
+            ${refreshIcon}
+          </span>
+
+          <span class="app-update-btn-text">
+            Refresh
+          </span>
+
+        </button>
+
+      </div>
+
+    `;
+
+    /* GET POPUP ELEMENTS */
+
+    const titleEl =
+      dialog.querySelector("#appUpdateTitle");
+
+    const msgEl =
+      dialog.querySelector("#appUpdateMessage");
+
+    const versionEl =
+      dialog.querySelector("#appUpdateVersion");
+
+    const btnEl =
+      dialog.querySelector("#appUpdateBtn");
+
+    const btnText =
+      btnEl.querySelector(".app-update-btn-text");
+
+    /* DISPLAY VERSION INFORMATION */
+
+    titleEl.textContent = latestTitle;
+
+    msgEl.textContent =
+      "Refresh this page to load the latest version.";
+
+    versionEl.textContent =
+      `v${latestVersion}`;
+
+    /* SHOW POPUP */
+
+    dialog.setAttribute("role", "dialog");
+
+    dialog.setAttribute("aria-modal", "true");
+
+    dialog.setAttribute(
+      "aria-labelledby",
+      "appUpdateTitle"
+    );
+
+    dialog.setAttribute(
+      "aria-describedby",
+      "appUpdateMessage"
+    );
+
+    modal.style.display = "flex";
+
+    modal.setAttribute("aria-hidden", "false");
+
+    btnEl.focus();
+
+    /* REFRESH BUTTON ACTION */
+
+    btnEl.onclick = function () {
+
+      if (btnEl.disabled) return;
+
+      btnEl.disabled = true;
+
+      btnEl.classList.add("is-loading");
+
+      btnEl.setAttribute("aria-busy", "true");
+
+      btnText.textContent =
+        "Loading please wait...";
+
+      /* SAVE ACCEPTED VERSION */
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        latestVersion
+      );
+
+      renderSidebarVersion(latestVersion);
+
+      /* ALLOW LOADING ANIMATION TO DISPLAY */
+
+      setTimeout(() => {
+
+        window.location.reload();
+
+      }, 700);
+
+    };
+
   } catch (err) {
-    console.error("Version check failed:", err);
+
+    console.error(
+      "Version check failed:",
+      err
+    );
+
   }
+
 }
+
+
+/* =========================================================
+   APP UPDATE POPUP - CONSOLE PREVIEW
+========================================================= */
+
+window.showAppUpdatePopup = function () {
+
+  return initAppUpdatePopup(true);
+
+};
 
 async function verifyAdminSession() {
 const user = await new Promise(resolve => {
