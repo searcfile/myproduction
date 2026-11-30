@@ -954,8 +954,10 @@ async function initAppUpdatePopup(force = false) {
 
     titleEl.textContent = latestTitle;
 
-    msgEl.textContent =
-      "Refresh this page to load the latest version.";
+msgEl.textContent = String(
+  data.message ||
+  "Refresh this page to load the latest version."
+).trim();
 
     versionEl.textContent =
       `v${latestVersion}`;
