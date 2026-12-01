@@ -233,6 +233,8 @@ NewUI.syncSearch(musicSearch, {
 
     if (!user) return;
 
+    const startedAt = performance.now();
+
     try {
 
       await refreshMusicPlaylist();
@@ -242,6 +244,24 @@ NewUI.syncSearch(musicSearch, {
     } catch (error) {
 
       toast(error.message, false);
+
+    } finally {
+
+      /* MINIMUM SEARCH SPINNER DURATION */
+
+      const elapsed = performance.now() - startedAt;
+
+      const remaining = Math.max(0, 600 - elapsed);
+
+      if (remaining > 0) {
+
+        await new Promise(resolve => {
+
+          setTimeout(resolve, remaining);
+
+        });
+
+      }
 
     }
 
