@@ -181,7 +181,22 @@ const musicUrl = document.getElementById(
 const musicList = document.getElementById(
   'christmasMusicList'
 );
+const musicSearch = document.getElementById(
+  'christmasMusicSearch'
+);
 
+const musicStatusFilter = document.getElementById(
+  'christmasMusicStatusFilter'
+);
+
+function isMusicFiltered() {
+
+  return (
+    musicSearch.value.trim() !== '' ||
+    (musicStatusFilter.value || 'all') !== 'all'
+  );
+
+}
 const playbackMode = document.getElementById(
   'christmasPlaybackMode'
 );
@@ -200,6 +215,58 @@ let musicTracks = {};
 let savedPlaybackMode = 'repeat_all';
 let previewAudio = null;
 let editingMusicId = null;
+/* ==========================================
+   CHRISTMAS MUSIC - CUSTOM SEARCH
+   ========================================== */
+
+musicSearch.addEventListener('input', () => {
+
+  musicList.scrollTop = 0;
+
+  renderMusicList();
+
+});
+
+NewUI.syncSearch(musicSearch, {
+
+  onSearch: async () => {
+
+    if (!user) return;
+
+    try {
+
+      await refreshMusicPlaylist();
+
+      musicList.scrollTop = 0;
+
+    } catch (error) {
+
+      toast(error.message, false);
+
+    }
+
+  }
+
+});
+
+
+/* ==========================================
+   CHRISTMAS MUSIC - STATUS FILTER
+   ========================================== */
+
+NewUI.dropdown(musicStatusFilter, {
+
+  placeholder: 'All Status'
+
+});
+
+musicStatusFilter.addEventListener('change', () => {
+
+  musicList.scrollTop = 0;
+
+  renderMusicList();
+
+});
 const replaceField = document.getElementById(
   'christmasReplaceField'
 );
@@ -549,26 +616,48 @@ if (isReplacing) {
 
 }
 
-    editingMusicId = null;
+editingMusicId = null;
 
-    musicModule.close();
+musicModule.close();
 
-    toast('Music updated successfully');
+try {
+
+  await refreshMusicPlaylist();
+
+  toast('Music updated successfully');
+
+} catch (error) {
+
+  console.error(
+    'Music playlist refresh failed:',
+    error
+  );
+
+  toast(
+    'Music updated, but playlist refresh failed',
+    false
+  );
+
+}
 
   } catch (error) {
 
     toast(error.message, false);
 
-  } finally {
+} finally {
 
-    musicBusy = false;
+  musicBusy = false;
 
-    await NewUI.setButtonLoading(
-      saveMusicBtn,
-      false
-    );
+  await NewUI.setButtonLoading(
+    saveMusicBtn,
+    false
+  );
 
-  }
+  syncSelectedMusic();
+
+  renderMusicList();
+
+}
 
   return;
 
@@ -674,24 +763,60 @@ if (isReplacing) {
 
     }
 
-    musicModule.close();
+musicModule.close();
 
-    toast('Music added successfully');
+/* RESET SEARCH AND STATUS FILTER */
+
+musicSearch.value = '';
+
+musicStatusFilter.value = 'all';
+
+musicStatusFilter._sharedDropdown
+  ?.refresh?.();
+
+/* REFRESH MUSIC PLAYLIST */
+
+try {
+
+  await refreshMusicPlaylist();
+
+  toast('Music added successfully');
+
+} catch (error) {
+
+  console.error(
+    'Music playlist refresh failed:',
+    error
+  );
+
+  toast(
+    'Music added, but playlist refresh failed',
+    false
+  );
+
+}
 
   } catch (error) {
 
     toast(error.message, false);
 
-  } finally {
+} finally {
 
-    musicBusy = false;
+  musicBusy = false;
 
-    await NewUI.setButtonLoading(
-      saveMusicBtn,
-      false
-    );
+  await NewUI.setButtonLoading(
+    saveMusicBtn,
+    false
+  );
 
-  }
+  syncSelectedMusic();
+
+  renderMusicList();
+
+  musicList.scrollTop =
+    musicList.scrollHeight;
+
+}
 
 });
 
@@ -827,7 +952,12 @@ let musicOrderBusy = false;
 
 async function saveMusicOrder() {
 
-  if (!user || musicBusy || musicOrderBusy) {
+  if (
+    !user ||
+    musicBusy ||
+    musicOrderBusy ||
+    isMusicFiltered()
+  ) {
 
     renderMusicList();
     return;
@@ -1083,8 +1213,36 @@ function renderMusicList() {
 
   musicList.replaceChildren();
 
-const tracks = Object.entries(musicTracks)
-  .sort(sortMusicTracks);
+  const keyword =
+    musicSearch.value.trim().toLowerCase();
+
+  const filterStatus =
+    musicStatusFilter.value || 'all';
+
+  const tracks = Object.entries(musicTracks)
+
+    .filter(([id, track]) => {
+
+      const title = String(
+        track.title || 'Untitled'
+      ).toLowerCase();
+
+      const active = track.active === true;
+
+      const matchSearch =
+        !keyword ||
+        title.includes(keyword);
+
+      const matchStatus =
+        filterStatus === 'all' ||
+        (filterStatus === 'active' && active) ||
+        (filterStatus === 'inactive' && !active);
+
+      return matchSearch && matchStatus;
+
+    })
+
+    .sort(sortMusicTracks);
 
   if (!tracks.length) {
 
@@ -1133,7 +1291,21 @@ handle.innerHTML = `
   </svg>
 `;
 
-bindMusicDrag(handle, row);
+/* DISABLE REORDER WHILE FILTERING */
+
+handle.disabled =
+  isMusicFiltered() || musicBusy;
+
+if (!handle.disabled) {
+
+  bindMusicDrag(handle, row);
+
+} else {
+
+  handle.title =
+    'Clear search and filter to reorder music';
+
+}
     const info = document.createElement('div');
     info.className = 'christmas-music-info';
 
@@ -1428,7 +1600,29 @@ selectedMusic.addEventListener(
   'change',
   saveMusicSettings
 );
+/* ==========================================
+   CHRISTMAS MUSIC - REFRESH PLAYLIST
+   ========================================== */
 
+async function refreshMusicPlaylist() {
+
+  if (!user) return;
+
+  const currentEpoch = epoch;
+
+  const snapshot = await playlistRef.once(
+    'value'
+  );
+
+  if (!user || currentEpoch !== epoch) {
+
+    return;
+
+  }
+
+  syncMusicPlaylist(snapshot);
+
+}
 function syncMusicPlaylist(snapshot) {
 
   const data = snapshot.val() || {};
