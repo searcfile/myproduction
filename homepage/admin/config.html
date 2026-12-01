@@ -440,7 +440,39 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
     <option value="">Select music</option>
 
   </select>
+<!-- CHRISTMAS MUSIC SEARCH & FILTER -->
 
+<div class="christmas-music-filters">
+
+  <div class="christmas-music-search">
+
+    <input
+      type="search"
+      id="christmasMusicSearch"
+      placeholder="Search music..."
+      autocomplete="off"
+      aria-label="Search music"
+    >
+
+  </div>
+
+  <div class="christmas-music-status-filter">
+
+    <select
+      id="christmasMusicStatusFilter"
+      data-shared-dropdown
+      data-placeholder="All Status"
+    >
+
+      <option value="all">All</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+
+    </select>
+
+  </div>
+
+</div>
 </div>
   <div id="christmasMusicList"
        class="christmas-music-list">
