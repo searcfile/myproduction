@@ -298,7 +298,7 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
   }
 }
 /* ==========================================
-   CHRISTMAS MUSIC - SEARCH & STATUS FILTER
+   CHRISTMAS MUSIC - RESPONSIVE FILTER TOOLBAR
    ========================================== */
 
 .christmas-music-filters {
@@ -310,9 +310,11 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
   margin: 10px 0;
 }
 
+/* SEARCH INPUT */
+
 .christmas-music-search {
-  flex: 0 1 300px;
-  width: 300px;
+  flex: 1 1 240px;
+  max-width: 300px;
   min-width: 0;
 }
 
@@ -321,19 +323,30 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
   height: 32px;
 }
 
-.christmas-music-status-filter {
-  flex: 0 1 200px;
-  width: 200px;
+/* STATUS & PLAYBACK DROPDOWN */
+
+.christmas-music-status-filter,
+.christmas-music-playback {
+  flex: 1 1 160px;
+  max-width: 200px;
   min-width: 0;
 }
 
-.christmas-music-status-filter .shared-dropdown {
+.christmas-music-status-filter .shared-dropdown,
+.christmas-music-playback .shared-dropdown {
   width: 100%;
+  min-width: 0;
 }
 
-.christmas-music-status-filter
-.shared-dropdown-trigger {
+.christmas-music-status-filter .shared-dropdown-trigger,
+.christmas-music-playback .shared-dropdown-trigger {
   height: 32px;
+}
+
+/* SELECTED MUSIC */
+
+#christmasSelectedMusicField {
+  margin-bottom: 10px;
 }
 
 /* DISABLE DRAG WHILE FILTERING */
@@ -343,15 +356,40 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
   cursor: not-allowed;
 }
 
-/* MOBILE RESPONSIVE */
+/* ==========================================
+   RESPONSIVE - FOLLOW CONTAINER WIDTH
+   ========================================== */
 
-@media (max-width: 600px) {
+.christmas-music-manager {
+  container-type: inline-size;
+  container-name: music-playlist;
+}
 
-  .christmas-music-search,
-  .christmas-music-status-filter {
+/* TABLET & SMALL WINDOW */
+
+@container music-playlist (max-width: 600px) {
+
+  .christmas-music-search {
     flex: 1 1 100%;
-    width: 100%;
-    max-width: 100%;
+    max-width: none;
+  }
+
+  .christmas-music-status-filter,
+  .christmas-music-playback {
+    flex: 1 1 0;
+    max-width: none;
+  }
+
+}
+
+/* EXTRA SMALL PHONE */
+
+@container music-playlist (max-width: 280px) {
+
+  .christmas-music-status-filter,
+  .christmas-music-playback {
+    flex: 1 1 100%;
+    max-width: none;
   }
 
 }
@@ -479,39 +517,11 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
 
   </div>
 
-  <div class="cfg-field">
-
-    <span>Playback mode</span>
-
-    <select id="christmasPlaybackMode"
-            data-shared-dropdown>
-
-      <option value="play_one">Play One</option>
-      <option value="repeat_one">Repeat One</option>
-      <option value="play_all">Play All</option>
-      <option value="repeat_all">Repeat All</option>
-      <option value="shuffle">Shuffle</option>
-
-    </select>
-
-  </div>
-<div class="cfg-field"
-     id="christmasSelectedMusicField"
-     hidden>
-
-  <span>Selected Music</span>
-
-  <select id="christmasSelectedMusic"
-          data-shared-dropdown
-          data-placeholder="Select music">
-
-    <option value="">Select music</option>
-
-  </select>
-</div>
-<!-- CHRISTMAS MUSIC SEARCH & FILTER -->
+<!-- CHRISTMAS MUSIC - FILTER TOOLBAR -->
 
 <div class="christmas-music-filters">
+
+  <!-- SEARCH MUSIC -->
 
   <div class="christmas-music-search">
 
@@ -525,12 +535,15 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
 
   </div>
 
+  <!-- STATUS FILTER -->
+
   <div class="christmas-music-status-filter">
 
     <select
       id="christmasMusicStatusFilter"
       data-shared-dropdown
       data-placeholder="All Status"
+      aria-label="Music status"
     >
 
       <option value="all">All</option>
@@ -540,6 +553,47 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
     </select>
 
   </div>
+
+  <!-- PLAYBACK MODE -->
+
+  <div class="christmas-music-playback">
+
+    <select
+      id="christmasPlaybackMode"
+      data-shared-dropdown
+      data-placeholder="Playback mode"
+      aria-label="Playback mode"
+    >
+
+      <option value="play_one">Play One</option>
+      <option value="repeat_one">Repeat One</option>
+      <option value="play_all">Play All</option>
+      <option value="repeat_all">Repeat All</option>
+      <option value="shuffle">Shuffle</option>
+
+    </select>
+
+  </div>
+
+</div>
+
+<!-- SELECTED MUSIC -->
+
+<div class="cfg-field"
+     id="christmasSelectedMusicField"
+     hidden>
+
+  <span>Selected Music</span>
+
+  <select
+    id="christmasSelectedMusic"
+    data-shared-dropdown
+    data-placeholder="Select music"
+  >
+
+    <option value="">Select music</option>
+
+  </select>
 
 </div>
   <div id="christmasMusicList"
