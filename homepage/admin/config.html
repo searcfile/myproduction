@@ -302,44 +302,50 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
    ========================================== */
 
 .christmas-music-filters {
-  display: flex;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 400px)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
   width: 100%;
   margin: 10px 0;
 }
 
-/* SEARCH INPUT */
+/* SEARCH & DROPDOWN WIDTH */
 
-.christmas-music-search {
-  flex: 1 1 240px;
-  max-width: 300px;
+.christmas-music-search,
+.christmas-music-status-filter,
+.christmas-music-playback {
+  width: 100%;
   min-width: 0;
+  max-width: none;
 }
+
+/* CUSTOM SEARCH INPUT */
 
 .christmas-music-search .shared-sync-search {
   width: 100%;
+  min-width: 0;
+  max-width: none;
   height: 32px;
 }
 
-/* STATUS & PLAYBACK DROPDOWN */
-
-.christmas-music-status-filter,
-.christmas-music-playback {
-  flex: 1 1 160px;
-  max-width: 200px;
-  min-width: 0;
-}
+/* CUSTOM DROPDOWN */
 
 .christmas-music-status-filter .shared-dropdown,
 .christmas-music-playback .shared-dropdown {
   width: 100%;
   min-width: 0;
+  max-width: none;
 }
 
 .christmas-music-status-filter .shared-dropdown-trigger,
 .christmas-music-playback .shared-dropdown-trigger {
+  width: 100%;
+  min-width: 0;
   height: 32px;
 }
 
@@ -365,19 +371,29 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
   container-name: music-playlist;
 }
 
-/* TABLET & SMALL WINDOW */
+/* MEDIUM SCREEN */
+
+@container music-playlist (max-width: 800px) {
+
+  .christmas-music-filters {
+    grid-template-columns:
+      minmax(0, 2fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+  }
+
+}
+
+/* TABLET & PHONE */
 
 @container music-playlist (max-width: 600px) {
 
-  .christmas-music-search {
-    flex: 1 1 100%;
-    max-width: none;
+  .christmas-music-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .christmas-music-status-filter,
-  .christmas-music-playback {
-    flex: 1 1 0;
-    max-width: none;
+  .christmas-music-search {
+    grid-column: 1 / -1;
   }
 
 }
@@ -386,10 +402,12 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
 
 @container music-playlist (max-width: 280px) {
 
-  .christmas-music-status-filter,
-  .christmas-music-playback {
-    flex: 1 1 100%;
-    max-width: none;
+  .christmas-music-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .christmas-music-search {
+    grid-column: auto;
   }
 
 }
