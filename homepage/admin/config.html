@@ -297,7 +297,64 @@ h2{font-size:16px;margin:0 0 18px}.muted{color:var(--tx-muted,#9aaac0)}
     transition: none !important;
   }
 }
+/* ==========================================
+   CHRISTMAS MUSIC - SEARCH & STATUS FILTER
+   ========================================== */
 
+.christmas-music-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.christmas-music-search {
+  flex: 0 1 300px;
+  width: 300px;
+  min-width: 0;
+}
+
+.christmas-music-search .shared-sync-search {
+  width: 100%;
+  height: 32px;
+}
+
+.christmas-music-status-filter {
+  flex: 0 1 200px;
+  width: 200px;
+  min-width: 0;
+}
+
+.christmas-music-status-filter .shared-dropdown {
+  width: 100%;
+}
+
+.christmas-music-status-filter
+.shared-dropdown-trigger {
+  height: 32px;
+}
+
+/* DISABLE DRAG WHILE FILTERING */
+
+.christmas-music-drag:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+
+  .christmas-music-search,
+  .christmas-music-status-filter {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+}
 </style>
 </head>
 <body>
