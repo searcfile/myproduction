@@ -1244,18 +1244,19 @@ function renderMusicList() {
 
     .sort(sortMusicTracks);
 
-  if (!tracks.length) {
+if (!tracks.length) {
 
-    const empty = document.createElement('div');
+  window.showEmptyState(
+    musicList,
+    'No Data',
+    '',
+    'center',
+    false
+  );
 
-    empty.className = 'christmas-music-empty';
-    empty.textContent = 'No Data';
+  return;
 
-    musicList.append(empty);
-
-    return;
-
-  }
+}
 
   tracks.forEach(([id, track]) => {
 
