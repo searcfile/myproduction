@@ -1482,13 +1482,16 @@ function initLogoFilters() {
   });
 }
 
-  document.getElementById('searchInput').addEventListener('input', () => {
+/* ==========================================
+   GAME LOGO - SEARCH INPUT EVENTS
+   ========================================== */
+
+document.getElementById('searchInput').addEventListener('input', () => {
   renderGames();
   saveLogoFilters();
 });
 
 document.getElementById('searchInput').addEventListener('change', () => {
-  renderGames();
   saveLogoFilters();
 });
   initLogoFilters();
