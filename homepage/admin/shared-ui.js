@@ -3257,19 +3257,45 @@ function updateActionIcon() {
     input.value.trim().length > 0
   );
 }
+/* ==========================================
+   TAB SEARCH - SYNC DROPDOWN POSITION
+   ========================================== */
+
 function positionList() {
 
-  const rect =
-    wrapper.getBoundingClientRect();
+  const rect = wrapper.getBoundingClientRect();
 
-  list.style.left =
-    `${rect.left}px`;
+  const header = document.querySelector(".header");
 
-  list.style.top =
-    `${rect.bottom + 3}px`;
+  const headerBottom =
+    header?.getBoundingClientRect().bottom || 0;
 
-  list.style.width =
-    "188px";
+  // Tutup dropdown jika input sudah keluar
+  // dari area layar atau tertutup header.
+
+  if (
+    rect.top < headerBottom ||
+    rect.bottom >= window.innerHeight ||
+    rect.width === 0
+  ) {
+    closeList();
+    return;
+  }
+
+  list.style.left = `${rect.left}px`;
+
+  list.style.top = `${rect.bottom + 3}px`;
+
+  list.style.width = `${rect.width}px`;
+
+  list.style.maxHeight = `${Math.max(
+    0,
+    Math.min(
+      260,
+      window.innerHeight - rect.bottom - 11
+    )
+  )}px`;
+
 }
 
 
@@ -3592,20 +3618,55 @@ document.addEventListener(
 );
 
 
-  window.addEventListener(
-    "resize",
-    () => {
+/* ==========================================
+   TAB SEARCH - FOLLOW INPUT POSITION
+   ========================================== */
 
-      if (
-        wrapper.classList.contains(
-          "list-open"
-        )
-      ) {
+let tabSearchPositionFrame = 0;
 
-        positionList();
-      }
+function syncTabSearchPosition(event) {
+
+  if (!wrapper.isConnected) return;
+
+  if (!wrapper.classList.contains("list-open")) {
+    return;
+  }
+
+  // Abaikan scroll di dalam dropdown sendiri.
+  if (
+    event?.target instanceof Node &&
+    list.contains(event.target)
+  ) {
+    return;
+  }
+
+  if (tabSearchPositionFrame) return;
+
+  tabSearchPositionFrame = requestAnimationFrame(() => {
+
+    tabSearchPositionFrame = 0;
+
+    if (wrapper.classList.contains("list-open")) {
+      positionList();
     }
-  );
+
+  });
+
+}
+
+window.addEventListener(
+  "resize",
+  syncTabSearchPosition
+);
+
+window.addEventListener(
+  "scroll",
+  syncTabSearchPosition,
+  {
+    capture: true,
+    passive: true
+  }
+);
 
 
   return {
