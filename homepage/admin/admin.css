@@ -2882,6 +2882,7 @@ body.tab-dragging-active *{
   max-height:265px;
   overflow-y:auto;
   overflow-x:hidden;
+  overscroll-behavior:contain;
   padding:4px;
   border:0;
   border-radius:8px;
