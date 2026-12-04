@@ -2064,7 +2064,6 @@ body.tab-dragging-active *{
   width:32px;
   height:32px;
   flex:0 0 32px;
-  margin-bottom:4px;
   white-space:nowrap;
   z-index:4;
   transition:
@@ -5000,13 +4999,10 @@ body .header {
 .admin-workspace-tab-card
 > .tab-module-search {
   position: relative;
-
   order: 0;
   flex: 0 0 auto;
-
   align-self: center;
-  margin: 0;
-
+  margin-inline: 3px;
   z-index: 20;
 }
 
@@ -5014,18 +5010,14 @@ body .header {
 .admin-workspace-tab-card
 > .admin-workspace-tabs-list {
   order: 1;
-
   display: flex;
   align-items: center;
-
   flex: 1 1 auto;
   min-width: 0;
   gap:6px;
   height: 100%;
-
   overflow-x: auto;
   overflow-y: hidden;
-
   scrollbar-width: none;
     scroll-padding-inline: 12px;
   overscroll-behavior-x: contain;
