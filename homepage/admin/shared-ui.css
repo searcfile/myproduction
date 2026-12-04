@@ -2267,6 +2267,7 @@ body.tab-dragging-active *{
 
   overflow-y:auto;
   overflow-x:hidden;
+  overscroll-behavior: contain;
 
   padding:4px;
 
