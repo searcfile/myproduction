@@ -1490,20 +1490,100 @@ window.showEmptyState(
 
   grid.append(frag);
 }
-  async function copyImage(item,btn){
-    if(!navigator.clipboard?.write || !window.ClipboardItem){notify('Browser tidak support copy image','error');return;}
-    try{
-      const res=await fetch(item.img,{mode:'cors'});if(!res.ok)throw Error('Image request failed');
-      let blob=await res.blob();
-      if(blob.type!=='image/png'){
-        const bmp=await createImageBitmap(blob);const canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;
-        canvas.getContext('2d').drawImage(bmp,0,0);blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Conversion failed')),'image/png'));
+/* ==========================================
+   ITEM COLLECTION - SINGLE CLICK COPY IMAGE
+   ========================================== */
+
+async function copyImage(item, btn) {
+
+  if (!navigator.clipboard?.write || !window.ClipboardItem) {
+    notify('Browser tidak support copy image', 'error');
+    return;
+  }
+
+  if (btn.dataset.copying === "1") return;
+
+  btn.dataset.copying = "1";
+
+  try {
+
+    // Prepare image tanpa menunggu sebelum clipboard.write.
+    const imagePromise = (async () => {
+
+      const res = await fetch(item.img, {
+        mode: 'cors'
+      });
+
+      if (!res.ok) {
+        throw new Error('Image request failed');
+      }
+
+      const blob = await res.blob();
+
+      // Jika sudah PNG, langsung gunakan.
+      if (blob.type === 'image/png') {
+        return blob;
+      }
+
+      // Convert image ke PNG.
+      const bmp = await createImageBitmap(blob);
+
+      try {
+
+        const canvas = document.createElement('canvas');
+
+        canvas.width = bmp.width;
+        canvas.height = bmp.height;
+
+        const ctx = canvas.getContext('2d');
+
+        ctx.drawImage(bmp, 0, 0);
+
+        return await new Promise((resolve, reject) => {
+
+          canvas.toBlob(result => {
+
+            if (result) {
+              resolve(result);
+            } else {
+              reject(new Error('Conversion failed'));
+            }
+
+          }, 'image/png');
+
+        });
+
+      } finally {
         bmp.close?.();
       }
-      await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-      notify('Image copied','success');
-    }catch(e){console.error(e);notify('Copy gagal. Image host mungkin block CORS.','error');}
+
+    })();
+
+    // Clipboard dipanggil langsung dari event click.
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        'image/png': imagePromise
+      })
+    ]);
+
+    notify('Image copied', 'success');
+
+  } catch (error) {
+
+    console.error('[Item Copy Image]', error);
+
+    notify(
+      'Copy gagal: ' + (error.message || 'Unknown error'),
+      'error'
+    );
+
+  } finally {
+
+    delete btn.dataset.copying;
+
   }
+
+}
   function inputField(label,id,value='',required=false){
     const wrap=document.createElement('label');wrap.className='item-form-field';
     const text=document.createElement('span');text.textContent=label;
@@ -1814,13 +1894,16 @@ collectionFilter = NewUI.chips('#itemCollectionChips', {
 });
 
   searchUI=NewUI.syncSearch(search,{onSearch:async()=>{render();await new Promise(r=>setTimeout(r,450));}});
-  search.addEventListener('input', () => {
+/* ==========================================
+   ITEM SEARCH - PREVENT DOUBLE CLICK ISSUE
+   ========================================== */
+
+search.addEventListener('input', () => {
   render();
   saveItemFilters();
 });
 
 search.addEventListener('change', () => {
-  render();
   saveItemFilters();
 });
   document.getElementById('itemCreate').addEventListener('click',()=>openForm());
