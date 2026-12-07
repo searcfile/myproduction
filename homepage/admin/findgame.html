@@ -3077,16 +3077,16 @@ function changeLine(delta){
   updateDetail();
 }
 
-// Events
+/* ==========================================
+   FIND GAME - SINGLE CLICK SEARCH FIX
+   ========================================== */
+
 elQ.addEventListener('input', () => {
   fgSaveFilters();
-  debouncedFindGameRender();
+  renderList();
 });
 
-const debouncedFindGameRender = debounce(renderList, 150);
-
 elQ.addEventListener('change', () => {
-  renderList();
   fgSaveFilters();
 });
 document.getElementById('btnMinus').addEventListener('click', ()=>changeLine(-1));
