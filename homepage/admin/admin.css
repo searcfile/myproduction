@@ -878,8 +878,8 @@ body * {
   }
 }
 .header-refresh-btn svg{
-  width:1rem;
-  height:1rem;
+  width:14px;
+  height:14px;
   display:block;
   fill:currentColor;
 }
