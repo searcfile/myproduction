@@ -8681,8 +8681,17 @@ button?.addEventListener("click", event => {
 
   event.stopPropagation();
 
-const message = button.dataset.message || "";
-const timestamp = Number(button.dataset.timestamp || 0);
+  /* NOTICE - TOGGLE OPEN / CLOSE */
+
+  const modal = document.getElementById("noticeModal");
+
+  if (modal && modal.style.display === "flex") {
+    closeNoticeModal();
+    return;
+  }
+
+  const message = button.dataset.message || "";
+  const timestamp = Number(button.dataset.timestamp || 0);
   /* ADA NOTICE */
   if (message) {
 
