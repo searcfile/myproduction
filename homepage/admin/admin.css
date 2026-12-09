@@ -654,17 +654,18 @@ body * {
   flex-shrink:0;
 }
 
-@media (max-width: 600px){
+@media (max-width: 450px){
   .sidebar-notif-slot{
     display:flex;
   }
+
   #notifButton svg {
-    display: block;
-    width: 16px !important;
-    height: 16px !important;
-    fill: rgba(255, 255, 255, 0.85) !important;
-    transition: all 0.3s ease;
- }
+    display:block;
+    width:16px !important;
+    height:16px !important;
+    fill:rgba(255,255,255,.85) !important;
+    transition:all .3s ease;
+  }
 }
 
 .sidebar-version-label {
@@ -872,7 +873,7 @@ body * {
   z-index:5;
 }
 
-@media (min-width: 600px){
+@media (width > 450px){
   .menu-notif-dot{
     display:none !important;
   }
@@ -1786,13 +1787,13 @@ body.light-theme .theme-toggle-knob{
   justify-content: center;
   flex-shrink: 0;
 }
-@media (max-width: 600px){
+@media (max-width: 450px){
   .mobile-notif-slot{
-    display: flex !important;
+    display:flex !important;
   }
 
   #desktopNotifSlot{
-    display: none;
+    display:none !important;
   }
 }
 .tab-sort-fallback,
