@@ -3278,7 +3278,376 @@ const sharedModalAPI = {
 
 window.NewUI={syncSearch:createSyncSearch,init:initNewUI,input:createNewInput,dropdown:createSharedDropdown,chips:createSharedChipDropdown,icon:name=>NEW_UI_ICONS[name]||'',getValues:el=>{const e=typeof el==='string'?document.querySelector(el):el;return e?._sharedChipDropdown?.getValue?.()??e?.value??null;}};
 window.NewUI.modal=sharedModalAPI;
+/* =========================================================
+   NEW UI - SHARED COLUMN SORT
+========================================================= */
 
+function createSharedColumnSort(target, options = {}) {
+
+  const table = typeof target === "string"
+    ? document.querySelector(target)
+    : target;
+
+  if (!table || !table.tHead) return null;
+
+  /* Prevent double initialization */
+
+  if (table._sharedColumnSort) {
+    return table._sharedColumnSort;
+  }
+
+  const headers = Array.from(
+    table.tHead.querySelectorAll("th[data-sort]")
+  );
+
+  const columns = options.columns || {};
+
+  const defaultDirection =
+    options.defaultDirection === "desc"
+      ? "desc"
+      : "asc";
+
+  const allowReset = options.allowReset !== false;
+
+  let sortKey = null;
+  let sortDirection = null;
+
+  const controls = [];
+
+  /* Natural text sorting */
+
+  const collator = new Intl.Collator(undefined, {
+    numeric: true,
+    sensitivity: "base"
+  });
+
+  /* Shared timestamp converter */
+
+  function toTimestamp(value) {
+
+    if (
+      value === null ||
+      value === undefined ||
+      value === ""
+    ) {
+      return null;
+    }
+
+    const numeric = Number(value);
+
+    if (Number.isFinite(numeric)) {
+
+      if (numeric <= 0) return null;
+
+      return numeric < 1e12
+        ? numeric * 1000
+        : numeric;
+
+    }
+
+    const parsed = Date.parse(value);
+
+    return Number.isFinite(parsed)
+      ? parsed
+      : null;
+
+  }
+
+  /* Normalize sorting value */
+
+  function normalize(value, type) {
+
+    if (
+      value === null ||
+      value === undefined ||
+      value === ""
+    ) {
+      return null;
+    }
+
+    if (type === "date") {
+      return toTimestamp(value);
+    }
+
+    if (type === "number") {
+
+      const numeric = Number(value);
+
+      return Number.isFinite(numeric)
+        ? numeric
+        : null;
+
+    }
+
+    if (type === "boolean") {
+      return value ? 1 : 0;
+    }
+
+    return String(value).trim();
+
+  }
+
+  /* Current sorting state */
+
+  function getState() {
+
+    return {
+      key: sortKey,
+      direction: sortDirection
+    };
+
+  }
+
+  /* Update active SVG */
+
+  function updateIndicators() {
+
+    controls.forEach(({ th, button, key }) => {
+
+      const direction = sortKey === key
+        ? sortDirection
+        : null;
+
+      button.dataset.direction =
+        direction || "none";
+
+      th.setAttribute(
+        "aria-sort",
+        direction === "asc"
+          ? "ascending"
+          : direction === "desc"
+            ? "descending"
+            : "none"
+      );
+
+    });
+
+  }
+
+  /* Set sorting */
+
+  function setSort(key, direction, emit = true) {
+
+    const validKey = headers.some(
+      th => th.dataset.sort === key
+    );
+
+    if (
+      validKey &&
+      (direction === "asc" || direction === "desc")
+    ) {
+
+      sortKey = key;
+      sortDirection = direction;
+
+    } else {
+
+      sortKey = null;
+      sortDirection = null;
+
+    }
+
+    updateIndicators();
+
+    if (
+      emit &&
+      typeof options.onChange === "function"
+    ) {
+      options.onChange(getState());
+    }
+
+  }
+
+  /* ASC / DESC / RESET */
+
+  function toggleSort(key) {
+
+    if (sortKey !== key) {
+
+      setSort(key, defaultDirection);
+      return;
+
+    }
+
+    if (sortDirection === defaultDirection) {
+
+      setSort(
+        key,
+        defaultDirection === "asc"
+          ? "desc"
+          : "asc"
+      );
+
+      return;
+
+    }
+
+    if (allowReset) {
+      setSort(null, null);
+    } else {
+      setSort(key, defaultDirection);
+    }
+
+  }
+
+  /* Build shared sorting header */
+
+  headers.forEach(th => {
+
+    const key = th.dataset.sort;
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "shared-column-sort";
+    button.dataset.direction = "none";
+
+    const label = document.createElement("span");
+
+    label.className = "shared-column-sort-label";
+
+    while (th.firstChild) {
+      label.appendChild(th.firstChild);
+    }
+
+    button.setAttribute(
+      "aria-label",
+      "Sort by " + label.textContent.trim()
+    );
+
+    const icon = document.createElement("span");
+
+    icon.className = "shared-column-sort-icon";
+    icon.setAttribute("aria-hidden", "true");
+
+    icon.innerHTML = `
+      <svg
+        class="shared-sort-up"
+        viewBox="0 0 10 6">
+        <path d="M5 0 L10 6 H0 Z"/>
+      </svg>
+
+      <svg
+        class="shared-sort-down"
+        viewBox="0 0 10 6">
+        <path d="M0 0 H10 L5 6 Z"/>
+      </svg>
+    `;
+
+    button.append(label, icon);
+
+    th.appendChild(button);
+
+    th.setAttribute("aria-sort", "none");
+
+    button.addEventListener("click", event => {
+
+      event.stopPropagation();
+
+      toggleSort(key);
+
+    });
+
+    controls.push({
+      th,
+      button,
+      key
+    });
+
+  });
+
+  /* Apply sorting to data */
+
+  function apply(items) {
+
+    const list = Array.from(items || []);
+
+    if (!sortKey || !sortDirection) {
+      return list;
+    }
+
+    const config = columns[sortKey] || {};
+
+    const type = config.type || "text";
+
+    const getter =
+      typeof config.getValue === "function"
+        ? config.getValue
+        : item => item[sortKey];
+
+    const multiplier =
+      sortDirection === "asc" ? 1 : -1;
+
+    return list.sort((a, b) => {
+
+      const valueA = normalize(getter(a), type);
+      const valueB = normalize(getter(b), type);
+
+      /* Empty values always at the bottom */
+
+      if (valueA === null && valueB === null) {
+        return 0;
+      }
+
+      if (valueA === null) return 1;
+      if (valueB === null) return -1;
+
+      let result = 0;
+
+      /* Custom comparator */
+
+      if (typeof config.compare === "function") {
+
+        result = config.compare(valueA, valueB);
+
+      } else if (
+        type === "number" ||
+        type === "date" ||
+        type === "boolean"
+      ) {
+
+        result = valueA - valueB;
+
+      } else {
+
+        result = collator.compare(
+          String(valueA),
+          String(valueB)
+        );
+
+      }
+
+      return result * multiplier;
+
+    });
+
+  }
+
+  /* Public API */
+
+  const api = {
+
+    apply,
+
+    getState,
+
+    setSort,
+
+    reset(emit = true) {
+      setSort(null, null, emit);
+    }
+
+  };
+
+  table._sharedColumnSort = api;
+
+  return api;
+
+}
+
+/* Global access */
+
+window.NewUI.columnSort = createSharedColumnSort;
 /* =========================================================
    SHARED IMAGE UPLOAD + PREVIEW
    UI only; uploading to Cloudinary remains caller's responsibility.
