@@ -1989,6 +1989,7 @@ async function rhbLoadBanks() {
         visibleToAllSites:
           bank.visibleToAllSites === true,
         siteVisibility: bank.siteVisibility || {},
+        createdAt: bank.createdAt ?? bank.created_at ?? null,
         canManage: bank.canManage === true,
         canDelete: bank.canDelete === true
       };
@@ -2448,6 +2449,7 @@ toolbar.append(
     ["Bank Name", "name"],
     ["Account Pattern", "pattern"],
     ["Status", "status"],
+    ["Created Date", "createdAt"],
     ["Actions", null]
   ].forEach(([title, key]) => {
     const th = document.createElement("th");
@@ -2491,8 +2493,34 @@ let rhbCurrentPage = 1;
 let rhbPageSize = 10;
 
 /* Shared column sorting for Manage Banks only */
+function bankCreatedTimestamp(value) {
+  if (value == null || value === "") return null;
+  if (typeof value === "object") {
+    const seconds = Number(value.seconds ?? value._seconds);
+    return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : null;
+  }
+  const numeric = Number(value);
+  const ms = Number.isFinite(numeric)
+    ? (numeric > 0 ? (numeric < 1e12 ? numeric * 1000 : numeric) : NaN)
+    : Date.parse(value);
+  return Number.isFinite(ms) && ms > 0 && ms <= 8640000000000000 ? ms : null;
+}
+
+const bankCreatedFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kuala_Lumpur",
+  day: "2-digit", month: "2-digit", year: "numeric",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+});
+
+function formatBankCreated(value) {
+  const ms = bankCreatedTimestamp(value);
+  if (ms === null) return "—";
+  return bankCreatedFormatter.format(new Date(ms)).replace(/\//g, "-").replace(",", "");
+}
+
 const bankSort = NewUI.columnSort(table, {
   columns: {
+    createdAt: { type: "number", getValue: ([, bank]) => bankCreatedTimestamp(bank.createdAt) },
     name: { type: "text", getValue: ([, bank]) => bank.name },
     pattern: { type: "text", getValue: ([, bank]) => bank.pattern },
     status: { type: "number", getValue: ([, bank]) => bank.active ? 0 : 1 }
@@ -2534,7 +2562,7 @@ function showRhbManagerLoading() {
   const tr = document.createElement("tr");
   const td = document.createElement("td");
 
-  td.colSpan = 4;
+  td.colSpan = 5;
   td.className = "shared-loading-table-cell";
 
   tr.append(td);
@@ -2669,7 +2697,7 @@ if (!records.length) {
   const tr = document.createElement("tr");
   const td = document.createElement("td");
 
-  td.colSpan = 4;
+  td.colSpan = 5;
   td.className = "rhb-bank-manager-empty";
 
   // Gunakan icon custom sama seperti MEGA888
@@ -2714,6 +2742,9 @@ if (!records.length) {
       statusCell.className = bank.active
         ? "rhb-bank-status-active"
         : "rhb-bank-status-inactive";
+
+      const createdCell = addCell(formatBankCreated(bank.createdAt));
+      createdCell.style.whiteSpace = "nowrap";
 
       // ACTIONS
       const actionCell = document.createElement("td");
