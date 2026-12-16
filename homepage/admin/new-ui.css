@@ -4066,3 +4066,11 @@ input::placeholder{
 .site-select-placeholder {
   display: none;
 }
+
+/* Shared status badge */
+.shared-status-cell { text-align:center !important; vertical-align:middle !important; }
+th.shared-status-heading { text-align:center !important; }
+th.shared-status-heading .shared-column-sort-label { text-align:center; }
+.shared-status-badge { display:inline-flex; align-items:center; justify-content:center; min-width:68px; height:23px; padding:0 10px; box-sizing:border-box; border:1px solid transparent; border-radius:5px; font-size:12px; font-weight:500; line-height:1; white-space:nowrap; vertical-align:middle; }
+.shared-status-badge.is-active { color:#52c41a; background:rgba(82,196,26,.08); border-color:rgba(82,196,26,.35); }
+.shared-status-badge.is-inactive { color:#ff4d4f; background:rgba(255,77,79,.08); border-color:rgba(255,77,79,.35); }
