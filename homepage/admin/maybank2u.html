@@ -1345,6 +1345,25 @@
   background: var(--page-bg2);
 }
 
+/* Match CIMB Manage Banks header; isolate sorting from receipt buttons */
+.mainan-bank-manager-table thead th {
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.42857;
+}
+.mainan-bank-manager-table thead th .shared-column-sort {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+}
+
+
 .mainan-bank-manager-table tbody tr:last-child td {
   border-bottom: none;
 }
