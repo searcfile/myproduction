@@ -2445,13 +2445,14 @@ toolbar.append(
   const headerRow = document.createElement("tr");
 
   [
-    "Bank Name",
-    "Account Pattern",
-    "Status",
-    "Actions"
-  ].forEach(title => {
+    ["Bank Name", "name"],
+    ["Account Pattern", "pattern"],
+    ["Status", "status"],
+    ["Actions", null]
+  ].forEach(([title, key]) => {
     const th = document.createElement("th");
     th.textContent = title;
+    if (key) th.dataset.sort = key;
     th.scope = "col";
     headerRow.append(th);
   });
@@ -2488,6 +2489,19 @@ content.append(
 
 let rhbCurrentPage = 1;
 let rhbPageSize = 10;
+
+/* Shared column sorting for Manage Banks only */
+const bankSort = NewUI.columnSort(table, {
+  columns: {
+    name: { type: "text", getValue: ([, bank]) => bank.name },
+    pattern: { type: "text", getValue: ([, bank]) => bank.pattern },
+    status: { type: "number", getValue: ([, bank]) => bank.active ? 0 : 1 }
+  },
+  onChange: () => {
+    rhbCurrentPage = 1;
+    if (content.isConnected && !rhbManagerLoading) renderList();
+  }
+});
 
 const rhbPagination = NewUI.pagination(
   paginationWrap,
@@ -2577,7 +2591,7 @@ const showAll =
     selectedStatuses.includes("inactive")
   );
 
-const records = Object.entries(RHB_BANK_RECORDS)
+let records = Object.entries(RHB_BANK_RECORDS)
   .sort((a, b) =>
     String(a[1].name || "").localeCompare(
       String(b[1].name || "")
@@ -2619,6 +2633,8 @@ const records = Object.entries(RHB_BANK_RECORDS)
     return false;
   });
 
+
+records = bankSort.apply(records);
 
 /* ===== RHB BANK - PAGINATION DATA ===== */
 
