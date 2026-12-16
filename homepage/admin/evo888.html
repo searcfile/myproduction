@@ -4208,17 +4208,18 @@ toolbar.append(
 
 
 [
-  "Game Name",
-  "Betting",
-  "Free Game",
-  "Status",
-  "Created Date",
-  "Last Edited",
-  "Action"
-].forEach(label => {
+  ["Game Name", "name"],
+  ["Betting", "betting"],
+  ["Free Game", "freeGame"],
+  ["Status", "status"],
+  ["Created Date", "created"],
+  ["Last Edited", "edited"],
+  ["Action", null]
+].forEach(([label, key]) => {
 
     const th = document.createElement("th");
     th.textContent = label;
+    if (key) th.dataset.sort = key;
     headerRow.append(th);
   });
 
@@ -4261,6 +4262,43 @@ const modal = NewUI.modal.open({
 
 let mgCurrentPage = 1;
 let mgPageSize = 10;
+
+/* Shared column sorting for Manage Games only */
+const managerSort = NewUI.columnSort(table, {
+  columns: {
+    name: { type: "text", getValue: entry => entry },
+    betting: { type: "number", getValue: entry => {
+      const game = gameData[entry];
+      return Array.isArray(game?.bets) ? game.bets.length : 0;
+    } },
+    freeGame: { type: "text", getValue: entry => {
+      const game = gameData[entry];
+      return Array.isArray(game?.freeGameOptions)
+        ? game.freeGameOptions.join(", ") || null : null;
+    } },
+    status: { type: "number", getValue: entry =>
+      (mgRecords[entry] || {}).active !== false ? 0 : 1 },
+    created: { type: "date", getValue: entry => {
+      const record = (mgRecords[entry] || {});
+      return managerSortDate(record.createdAt ?? record.created_at);
+    } },
+    edited: { type: "date", getValue: entry => {
+      const record = (mgRecords[entry] || {});
+      return managerSortDate(record.updatedAt ?? record.updated_at);
+    } }
+  },
+  onChange: () => {
+    stopManagerTableLoading();
+    mgCurrentPage = 1;
+    renderRows(searchInput.value);
+  }
+});
+
+function managerSortDate(value) {
+  return value && typeof value === "object" && value.seconds != null
+    ? Number(value.seconds) * 1000
+    : value;
+}
 
 const mgPagination = NewUI.pagination(
   paginationWrap,
@@ -4407,7 +4445,7 @@ const showAll =
     selectedStatuses.includes("inactive")
   );
 
-const filtered = names.filter(name => {
+let filtered = names.filter(name => {
 
   // Filter nama game
   const matchSearch = name
@@ -4443,6 +4481,8 @@ const filtered = names.filter(name => {
   return false;
 });
 
+
+filtered = managerSort.apply(filtered);
 
 /* ===== EVO888 - PAGINATION DATA ===== */
 
