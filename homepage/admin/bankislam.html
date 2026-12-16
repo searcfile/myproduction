@@ -1491,12 +1491,35 @@ body {
   padding: 0 12px;
 }
 
-.bi-bank-status-active {
-  color: #22c55e;
+.bi-bank-manager-table th.bi-bank-status-cell,
+.bi-bank-manager-table td.bi-bank-status-cell {
+  text-align: center !important;
+  vertical-align: middle;
 }
-
+.bi-bank-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 75px;
+  height: 25px;
+  padding: 3px 10px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.bi-bank-status-active {
+  color: #52c41a;
+  background: rgba(82, 196, 26, 0.10);
+  border-color: rgba(82, 196, 26, 0.35);
+}
 .bi-bank-status-inactive {
-  color: #ef4444;
+  color: #ff4d4f;
+  background: rgba(255, 77, 79, 0.10);
+  border-color: rgba(255, 77, 79, 0.35);
 }
 
 
@@ -3034,6 +3057,7 @@ toolbar.append(
     const th = document.createElement("th");
     th.textContent = title;
     if (key) th.dataset.sort = key;
+    if (key === "status") th.classList.add("bi-bank-status-cell");
     th.scope = "col";
     headerRow.append(th);
   });
@@ -3332,9 +3356,13 @@ paginatedBanks.forEach(bank => {
         active ? "Active" : "Inactive"
       );
 
-      statusCell.className = active
+      statusCell.className = "bi-bank-status-cell";
+      const statusBadge = document.createElement("span");
+      statusBadge.className = "bi-bank-status " + (active
         ? "bi-bank-status-active"
-        : "bi-bank-status-inactive";
+        : "bi-bank-status-inactive");
+      statusBadge.textContent = statusCell.textContent;
+      statusCell.replaceChildren(statusBadge);
 
       const createdCell = addCell(formatBankCreated(bank.createdAt));
       createdCell.style.whiteSpace = "nowrap";
