@@ -3659,18 +3659,18 @@ body.light-theme #createRoleHint {
       aria-hidden="true"
     ></div>
 
-    <table class="auth-table">
+<table class="auth-table" id="authUsersTable">
 <thead>
   <tr>
     <th>Site</th>
-    <th>Username</th>
+    <th data-sort="username">Username</th>
     <th>Firebase UID</th>
     <th>Wallet Group</th>
     <th>Role</th>
-    <th>Status</th>
-    <th>Date Joined</th>
-    <th>Date Login</th>
-    <th>Last Login</th>
+    <th data-sort="status">Status</th>
+    <th data-sort="dateJoined">Date Joined</th>
+    <th data-sort="dateLogin">Date Login</th>
+    <th data-sort="lastLogin">Last Login</th>
     <th>Action</th>
   </tr>
 </thead>
@@ -5648,7 +5648,57 @@ function emptyRow(message, kind = 'empty') {
 
 let authCurrentPage = 1;
 let authPageSize = 10;
+/* ==========================================
+   AUTH USERS - SHARED COLUMN SORT
+   ========================================== */
 
+const authUserSort = NewUI.columnSort(
+  "#authUsersTable",
+  {
+
+    defaultDirection: "asc",
+
+    allowReset: true,
+
+    columns: {
+
+      username: {
+        type: "text",
+        getValue: user => user.username
+      },
+
+      status: {
+        type: "number",
+        getValue: user => user.enabled ? 0 : 1
+      },
+
+      dateJoined: {
+        type: "date",
+        getValue: user => user.createdAt
+      },
+
+      dateLogin: {
+        type: "date",
+        getValue: user => user.firstLoginAt
+      },
+
+      lastLogin: {
+        type: "date",
+        getValue: user => user.lastLoginAt
+      }
+
+    },
+
+    onChange: () => {
+
+      authCurrentPage = 1;
+
+      render();
+
+    }
+
+  }
+);
 function authSetPage(page) {
   authCurrentPage = page;
   render();
@@ -5877,7 +5927,7 @@ function render(){
   $('smTotal').textContent=sites.length;
   $('smActive').textContent=sites.filter(s=>s.active===true).length;
   $('smInactive').textContent=sites.filter(s=>s.active!==true).length;
-   const filtered = users.filter(u => {
+  let filtered = users.filter(u => {
 
   // Filter search username, UID dan role
   const linkedSite = findUserSite(u);
@@ -5982,7 +6032,9 @@ const matchRole =
 
   return getTime(b) - getTime(a);
 });
+/* APPLY SHARED COLUMN SORT */
 
+filtered = authUserSort.apply(filtered);
 
   // Jumlah data selepas Search + Status Filter
   authFilteredCount = filtered.length;
