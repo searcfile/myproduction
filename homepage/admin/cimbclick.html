@@ -2872,15 +2872,16 @@ toolbar.append(
   const headerRow = document.createElement("tr");
 
   [
-    "Bank Name",
-    "Length",
-    "Rule",
-    "Digits",
-    "Status",
-    "Actions"
-  ].forEach(title => {
+    ["Bank Name", "name"],
+    ["Length", "len"],
+    ["Rule", "rule"],
+    ["Digits", "digits"],
+    ["Status", "status"],
+    ["Actions", null]
+  ].forEach(([title, key]) => {
     const th = document.createElement("th");
     th.textContent = title;
+    if (key) th.dataset.sort = key;
     th.scope = "col";
     headerRow.append(th);
   });
@@ -2917,6 +2918,23 @@ content.append(
 
 let cimbCurrentPage = 1;
 let cimbPageSize = 10;
+
+/* Shared column sorting for Manage Banks only */
+const bankSort = NewUI.columnSort(table, {
+  columns: {
+    name: { type: "text", getValue: ([, bank]) => bank.name },
+    len: { type: "number", getValue: ([, bank]) => bank.len },
+    rule: { type: "text", getValue: ([, bank]) => bank.rule },
+    digits: { type: "text", getValue: ([, bank]) => bank.digits || null },
+    status: { type: "number", getValue: ([, bank]) =>
+      bank.active ? 0 : 1 }
+  },
+  onChange: () => {
+    cimbCurrentPage = 1;
+    if (!content.isConnected) return;
+    renderList();
+  }
+});
 
 const cimbPagination = NewUI.pagination(
   paginationWrap,
@@ -2988,7 +3006,7 @@ const showAll =
     selectedStatuses.includes("inactive")
   );
 
-const records = Object.entries(BANK_RECORDS)
+let records = Object.entries(BANK_RECORDS)
   .sort((a, b) =>
     String(a[1].name || "").localeCompare(
       String(b[1].name || "")
@@ -3030,6 +3048,8 @@ const records = Object.entries(BANK_RECORDS)
 
     return false;
   });
+
+records = bankSort.apply(records);
 
 /* ===== CIMB - PAGINATION DATA ===== */
 
