@@ -4215,18 +4215,19 @@ toolbar.append(
 
 
 [
-  "Game Name",
-  "Betting",
-  "Free Game",
-  "Status",
-  "Created Date",
-  "Last Edited",
-  "Action"
-].forEach(label => {
+  ["Game Name", "name"],
+  ["Betting", "betting"],
+  ["Free Game", "freeGame"],
+  ["Status", "status"],
+  ["Created Date", "created"],
+  ["Last Edited", "edited"],
+  ["Action", null]
+].forEach(([label, key]) => {
 
 
     const th = document.createElement("th");
     th.textContent = label;
+    if (key) th.dataset.sort = key;
 
     headerRow.append(th);
 
@@ -4275,6 +4276,34 @@ const modal = NewUI.modal.open({
 
 let mgCurrentPage = 1;
 let mgPageSize = 10;
+
+/* Shared column sorting for Manage Games only */
+const managerSort = NewUI.columnSort(table, {
+  columns: {
+    name: { type: "text", getValue: name => name },
+    betting: { type: "number", getValue: name =>
+      Array.isArray(gameData[name]?.bets) ? gameData[name].bets.length : 0 },
+    freeGame: { type: "text", getValue: name =>
+      (gameData[name]?.freeGameOptions || []).join(", ") || null },
+    status: { type: "number", getValue: name =>
+      (mgRecords[name] || {}).active !== false ? 0 : 1 },
+    created: { type: "date", getValue: name =>
+      managerSortDate(mgRecords[name]?.createdAt ?? mgRecords[name]?.created_at) },
+    edited: { type: "date", getValue: name =>
+      managerSortDate(mgRecords[name]?.updatedAt ?? mgRecords[name]?.updated_at) }
+  },
+  onChange: () => {
+    stopManagerTableLoading();
+    mgCurrentPage = 1;
+    renderRows(searchInput.value);
+  }
+});
+
+function managerSortDate(value) {
+  return value && typeof value === "object" && value.seconds != null
+    ? Number(value.seconds) * 1000
+    : value;
+}
 
 const mgPagination = NewUI.pagination(
   paginationWrap,
@@ -4408,7 +4437,7 @@ const showAll =
     selectedStatuses.includes("inactive")
   );
 
-const filteredNames = names.filter(name => {
+let filteredNames = names.filter(name => {
   // Search game name
   const matchSearch = name
     .toLowerCase()
@@ -4442,6 +4471,8 @@ const filteredNames = names.filter(name => {
 });
 
 
+
+filteredNames = managerSort.apply(filteredNames);
 
 /* ===== MEGA888 - PAGINATION DATA ===== */
 
