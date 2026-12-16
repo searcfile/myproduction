@@ -3074,15 +3074,16 @@ toolbar.append(
   const headerRow = document.createElement("tr");
 
   [
-    "Bank Name",
-    "Length",
-    "Rule",
-    "Digits",
-    "Status",
-    "Actions"
-  ].forEach(title => {
+    ["Bank Name", "name"],
+    ["Length", "len"],
+    ["Rule", "rule"],
+    ["Digits", "digits"],
+    ["Status", "status"],
+    ["Actions", null]
+  ].forEach(([title, key]) => {
     const th = document.createElement("th");
     th.textContent = title;
+    if (key) th.dataset.sort = key;
     th.scope = "col";
     headerRow.append(th);
   });
@@ -3119,6 +3120,21 @@ content.append(
 
 let mainanCurrentPage = 1;
 let mainanPageSize = 10;
+
+/* Shared column sorting for Manage Banks only */
+const bankSort = NewUI.columnSort(table, {
+  columns: {
+    name: { type: "text" },
+    len: { type: "number" },
+    rule: { type: "text" },
+    digits: { type: "text", getValue: bank => bank.digits || null },
+    status: { type: "number", getValue: bank => bank.active !== false ? 0 : 1 }
+  },
+  onChange: () => {
+    mainanCurrentPage = 1;
+    if (content.isConnected && !mainanManagerLoading) renderList();
+  }
+});
 
 const mainanPagination = NewUI.pagination(
   paginationWrap,
@@ -3243,7 +3259,7 @@ const showAll =
     selectedStatuses.includes("inactive")
   );
 
-const banks = Object.values(MAINAN_BANK_RECORDS)
+let banks = Object.values(MAINAN_BANK_RECORDS)
   .sort((a, b) =>
     String(a.name || "").localeCompare(
       String(b.name || "")
@@ -3288,6 +3304,8 @@ const banks = Object.values(MAINAN_BANK_RECORDS)
   });
 
 
+
+banks = bankSort.apply(banks);
 
 /* ===== MAYBANK2U - PAGINATION DATA ===== */
 
