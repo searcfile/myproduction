@@ -1147,12 +1147,35 @@ body > .wrap > #preview {
   white-space: nowrap;
 }
 
-.rhb-bank-status-active {
-  color: #22c55e;
+.rhb-bank-manager-table th.rhb-bank-status-cell,
+.rhb-bank-manager-table td.rhb-bank-status-cell {
+  text-align: center !important;
+  vertical-align: middle;
 }
-
+.rhb-bank-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 75px;
+  height: 25px;
+  padding: 3px 10px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.rhb-bank-status-active {
+  color: #52c41a;
+  background: rgba(82, 196, 26, 0.10);
+  border-color: rgba(82, 196, 26, 0.35);
+}
 .rhb-bank-status-inactive {
-  color: #ef4444;
+  color: #ff4d4f;
+  background: rgba(255, 77, 79, 0.10);
+  border-color: rgba(255, 77, 79, 0.35);
 }
 
 /* ==========================================
@@ -2455,6 +2478,7 @@ toolbar.append(
     const th = document.createElement("th");
     th.textContent = title;
     if (key) th.dataset.sort = key;
+    if (key === "status") th.classList.add("rhb-bank-status-cell");
     th.scope = "col";
     headerRow.append(th);
   });
@@ -2742,9 +2766,13 @@ if (!records.length) {
         bank.active ? "Active" : "Inactive"
       );
 
-      statusCell.className = bank.active
+      statusCell.className = "rhb-bank-status-cell";
+      const statusBadge = document.createElement("span");
+      statusBadge.className = "rhb-bank-status " + (bank.active
         ? "rhb-bank-status-active"
-        : "rhb-bank-status-inactive";
+        : "rhb-bank-status-inactive");
+      statusBadge.textContent = statusCell.textContent;
+      statusCell.replaceChildren(statusBadge);
 
       const createdCell = addCell(formatBankCreated(bank.createdAt));
       createdCell.style.whiteSpace = "nowrap";
