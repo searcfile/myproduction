@@ -3662,11 +3662,11 @@ body.light-theme #createRoleHint {
 <table class="auth-table" id="authUsersTable">
 <thead>
   <tr>
-    <th>Site</th>
+    <th data-sort="site">Site</th>
     <th data-sort="username">Username</th>
-    <th>Firebase UID</th>
-    <th>Wallet Group</th>
-    <th>Role</th>
+    <th data-sort="uid">Firebase UID</th>
+    <th data-sort="walletGroup">Wallet Group</th>
+    <th data-sort="role">Role</th>
     <th data-sort="status">Status</th>
     <th data-sort="dateJoined">Date Joined</th>
     <th data-sort="dateLogin">Date Login</th>
@@ -5661,6 +5661,26 @@ const authUserSort = NewUI.columnSort(
     allowReset: true,
 
     columns: {
+
+      site: {
+        type: "text",
+        getValue: user => findUserSite(user)?.name || null
+      },
+
+      uid: {
+        type: "text",
+        getValue: user => user.uid
+      },
+
+      walletGroup: {
+        type: "text",
+        getValue: user => findUserSite(user)?.walletGroupId || null
+      },
+
+      role: {
+        type: "text",
+        getValue: user => getUserRoleLabel(user)
+      },
 
       username: {
         type: "text",
