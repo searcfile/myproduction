@@ -3146,7 +3146,10 @@ const bankCreatedFormatter = new Intl.DateTimeFormat("en-GB", {
 function formatBankCreated(value) {
   const ms = bankCreatedTimestamp(value);
   if (ms === null) return "—";
-  return bankCreatedFormatter.format(new Date(ms)).replace(/\//g, "-").replace(",", "");
+  const parts = Object.fromEntries(
+    bankCreatedFormatter.formatToParts(new Date(ms)).map(({ type, value }) => [type, value])
+  );
+  return `${parts.hour}:${parts.minute}:${parts.second} ${parts.day}/${parts.month}/${parts.year}`;
 }
 
 const bankSort = NewUI.columnSort(table, {
