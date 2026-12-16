@@ -2602,17 +2602,18 @@ toolbar.append(
 
 
 [
-  "Game Name",
-  "Betting",
-  "Free Game",
-  "Status",
-  "Created Date",
-  "Last Edited",
-  "Action"
-].forEach(label => {
+  ["Game Name", "name"],
+  ["Betting", "betting"],
+  ["Free Game", "freeGame"],
+  ["Status", "status"],
+  ["Created Date", "created"],
+  ["Last Edited", "edited"],
+  ["Action", null]
+].forEach(([label, key]) => {
 
     const th = document.createElement("th");
     th.textContent = label;
+    if (key) th.dataset.sort = key;
     headerRow.append(th);
   });
 
@@ -2660,6 +2661,43 @@ jiliModalInstance = modal;
 
 let jiliCurrentPage = 1;
 let jiliPageSize = 10;
+
+/* Shared column sorting for Manage Games only */
+const managerSort = NewUI.columnSort(table, {
+  columns: {
+    name: { type: "text", getValue: entry => entry[1].name },
+    betting: { type: "number", getValue: entry => {
+      const game = entry[1];
+      return Array.isArray(game?.bets) ? game.bets.length : 0;
+    } },
+    freeGame: { type: "text", getValue: entry => {
+      const game = entry[1];
+      return Array.isArray(game?.freeGameOptions)
+        ? game.freeGameOptions.join(", ") || null : null;
+    } },
+    status: { type: "number", getValue: entry =>
+      entry[1].active !== false ? 0 : 1 },
+    created: { type: "date", getValue: entry => {
+      const record = entry[1];
+      return managerSortDate(record.createdAt ?? record.created_at);
+    } },
+    edited: { type: "date", getValue: entry => {
+      const record = entry[1];
+      return managerSortDate(record.updatedAt ?? record.updated_at);
+    } }
+  },
+  onChange: () => {
+    
+    jiliCurrentPage = 1;
+    renderRows(searchInput.value);
+  }
+});
+
+function managerSortDate(value) {
+  return value && typeof value === "object" && value.seconds != null
+    ? Number(value.seconds) * 1000
+    : value;
+}
 
 const jiliPagination = window.NewUI.pagination(
   paginationWrap,
@@ -2780,7 +2818,7 @@ const showAll =
     selectedStatuses.includes("inactive")
   );
 
-const filtered = records.filter(([, record]) => {
+let filtered = records.filter(([, record]) => {
 
   // Search game name
   const matchSearch = String(record.name || "")
@@ -2814,6 +2852,8 @@ const filtered = records.filter(([, record]) => {
   return false;
 });
 
+
+filtered = managerSort.apply(filtered);
 
 /* ===== JILISLOT - PAGINATION DATA ===== */
 
